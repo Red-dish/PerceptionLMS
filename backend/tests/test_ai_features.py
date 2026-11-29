@@ -136,10 +136,15 @@ def documents(school):
 def fake_llm(monkeypatch):
     calls = []
 
-    def reply_with(reply):
+    def reply_with(reply, *later):
+        """The first call gets reply; later calls (the conflict check) get each of later in turn,
+        or {"conflict": false} once they run out."""
+        queue = [reply, *later]
+
         def fake(messages):
             calls.append(messages)
-            return reply if isinstance(reply, str) else json.dumps(reply)
+            next_reply = queue.pop(0) if queue else {"conflict": False}
+            return next_reply if isinstance(next_reply, str) else json.dumps(next_reply)
 
         monkeypatch.setattr(chat, "ask_llm", fake)
 
@@ -183,6 +188,50 @@ def test_conflicts_are_passed_on(client, school, documents, fake_llm):
         "can_confirm": True,
     }))
     assert ask(client, school, school.student).json()["conflict"] is True
+
+
+PENALTY_NOTES = (
+    "Late submissions lose 5% for the first working day and then 10% for each working day.\n"
+    "Any Late submission will be subject to a reduction of 5% per day of the total marks available."
+)
+
+
+@pytest.fixture
+def penalty_documents(school):
+    chat.ingest(school.course_id, {"id": "mat2", "file_name": "outline.txt"}, PENALTY_NOTES.encode())
+
+
+def test_conflict_check_flags_a_contradiction_the_answer_missed(client, school, penalty_documents, fake_llm):
+    fake_llm(
+        {
+            "answer": "The penalty is 5% per day.",
+            "sources": [{"document": "outline.txt", "page": 1, "quote": "a reduction of 5% per day"}],
+            "conflict": False,
+            "can_confirm": True,
+        },
+        {"conflict": True, "document": "outline.txt", "page": 1,
+         "quote": "lose 5% for the first working day and then 10% for each working day"},
+    )
+    body = ask(client, school, school.student, "What is the late submission penalty?").json()
+    assert body["conflict"] is True
+    assert chat.CANVAS_NOTE in body["answer"]
+    assert len(body["sources"]) == 2
+    assert len(fake_llm.calls) == 2
+
+
+def test_conflict_check_ignores_invented_quotes(client, school, penalty_documents, fake_llm):
+    fake_llm(
+        {
+            "answer": "The penalty is 5% per day.",
+            "sources": [{"document": "outline.txt", "page": 1, "quote": "a reduction of 5% per day"}],
+            "conflict": False,
+            "can_confirm": True,
+        },
+        {"conflict": True, "document": "outline.txt", "page": 1, "quote": "late work loses 50% straight away"},
+    )
+    body = ask(client, school, school.student, "What is the late submission penalty?").json()
+    assert body["conflict"] is False
+    assert len(body["sources"]) == 1
 
 
 def test_questions_outside_the_documents_are_not_sent(client, school, documents, fake_llm):

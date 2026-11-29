@@ -28,7 +28,7 @@ QUESTIONS = [
     ("in notes", "What is MAI600 about?"),
     ("in notes", "What is required for A3?"),
     ("in notes", "When is A3 due?"),
-    ("in notes", "What is the late submission penalty?"),
+    ("conflict in notes", "What is the late submission penalty?"),
     ("not in notes", "What room is the MAI600 class in?"),
 ]
 OUTPUT = Path(__file__).resolve().parents[2] / "ml" / "chatbot-modal" / "evidence" / "chat_eval.json"

@@ -14,11 +14,12 @@ It never notifies or penalises anyone.
 """
 
 import json
+import warnings
 from functools import cache
 from pathlib import Path
 
 import joblib
-import pandas as pd
+import numpy as np
 
 from app import coursework as cw
 from app import db
@@ -90,8 +91,12 @@ def reasons(inputs: dict) -> list[dict]:
 def score(inputs: dict) -> dict:
     """Run the saved model on one student's inputs."""
     info = card()
-    frame = pd.DataFrame([[inputs[feature] for feature in info["features"]]], columns=info["features"])
-    probability = float(model().predict_proba(frame)[0, 1])
+    # Columns in the model card's feature order. pandas isn't in the API image, so this is a plain
+    # array; scikit-learn would only warn that it was trained with column names.
+    row = np.array([[float(inputs[feature]) for feature in info["features"]]])
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", message="X does not have valid feature names")
+        probability = float(model().predict_proba(row)[0, 1])
     flagged = probability >= info["threshold"]
     return {
         "label": info["labels"]["1" if flagged else "0"],

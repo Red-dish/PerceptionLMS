@@ -52,6 +52,17 @@ Reply with ONLY a JSON object, no other text:
 {{{{"answer": "...", "sources": [{{{{"document": "...", "page": 1, "quote": "..."}}}}], "conflict": false, "can_confirm": true}}}}"""
 
 
+# A second, narrow pass. A small model often answers from the first matching excerpt and
+# misses that another excerpt gives a different number (the MAI600 outline has two late-penalty
+# rules, for example). This pass only looks for that, and its quote is checked like any other.
+CONFLICT_PROMPT = """You check a course assistant's answer against unit document excerpts.
+Does any excerpt give a DIFFERENT date, deadline, percentage, number or rule for the SAME thing
+the answer is about? Extra detail or a different topic is NOT a conflict; only a contradiction is.
+If there is a contradiction, copy word for word the sentence from the excerpt that disagrees
+(at most 40 words). Reply with ONLY a JSON object, no other text:
+{"conflict": true, "document": "...", "page": 1, "quote": "..."} or {"conflict": false}"""
+
+
 # Ingest
 def chunk_key(course_id: str, material_id: str, number: int) -> tuple[str, str]:
     return f"COURSE#{course_id}", f"CHUNK#{material_id}#{number:04d}"
@@ -206,8 +217,10 @@ def verify(reply: dict, excerpts: list[dict]) -> dict:
             continue
         quote = _normalise(str(source.get("quote", "")))
         document = str(source.get("document", ""))
+        # The model sometimes writes the name as "file.pdf, page 12", so the file name only has to
+        # appear in it. The quote check is what matters: the words must really be in that file.
         match = next(
-            (c for c in excerpts if c["document"] == document and quote and quote in _normalise(c["text"])), None
+            (c for c in excerpts if c["document"] in document and quote and quote in _normalise(c["text"])), None
         )
         if match:
             sources.append({"document": match["document"], "page": int(match["page"]), "quote": str(source["quote"])})
@@ -235,9 +248,47 @@ def count_question(user_id: str) -> None:
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "You've reached today's question limit. Try again tomorrow.")
 
 
+def numbered_excerpts(excerpts: list[dict]) -> str:
+    return "\n\n".join(
+        f"[{n}] Document: {c['document']}, page {c['page']}\n{c['text']}" for n, c in enumerate(excerpts, start=1)
+    )
+
+
+def find_conflict(question: str, result: dict, excerpts: list[dict]) -> dict | None:
+    """Ask the model whether any excerpt contradicts the answer. Returns the disagreeing source,
+    only if its quote is really in that excerpt, holds a number or date, and isn't already cited."""
+    cited = "; ".join(f"{s['document']} p.{s['page']}: {s['quote']}" for s in result["sources"])
+    check = parse_reply(ask_llm([
+        {"role": "system", "content": CONFLICT_PROMPT},
+        {
+            "role": "user",
+            "content": f"Excerpts:\n\n{numbered_excerpts(excerpts)}\n\n"
+            f"Question: {question}\nAnswer: {result['answer']}\nAnswer's sources: {cited}",
+        },
+    ]))
+    if not check.get("conflict"):
+        return None
+    found = verify({"answer": "x", "can_confirm": True, "sources": [check]}, excerpts)["sources"]
+    if not found or not re.search(r"\d", found[0]["quote"]):
+        return None
+    if _normalise(found[0]["quote"]) in {_normalise(s["quote"]) for s in result["sources"]}:
+        return None
+    return found[0]
+
+
 def answer(course: dict, question: str) -> dict:
     excerpts = pick_chunks(question, course_chunks(course["id"]))
     if not excerpts:
         return {"answer": CANNOT_CONFIRM, "sources": [], "conflict": False, "can_confirm": False}
     reply = parse_reply(ask_llm(build_messages(course["code"], question, excerpts)))
-    return verify(reply, excerpts)
+    result = verify(reply, excerpts)
+    if result["can_confirm"] and not result["conflict"]:
+        other = find_conflict(question, result, excerpts)
+        if other:
+            result["answer"] = (
+                f"{result['answer']}\n\nHowever, the unit documents disagree: {other['document']} "
+                f"page {other['page']} says \"{other['quote']}\". {CANVAS_NOTE}"
+            )
+            result["sources"].append(other)
+            result["conflict"] = True
+    return result

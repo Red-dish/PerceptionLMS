@@ -213,7 +213,7 @@ With the Modal settings in the environment and the model warm (step 8), run from
 uv run --env-file .env python scripts/chat_eval.py
 ```
 
-It asks the brief's questions, plus one that isn't in the notes, and saves the answers, sources and timings to `ml/chatbot-modal/evidence/chat_eval.json`. Take screenshots in the app as well.
+It asks the brief's questions, the late-penalty conflict question and one that isn't in the notes, and saves the answers, sources and timings to `ml/chatbot-modal/evidence/chat_eval.json`. Take screenshots in the app as well.
 
 ## 8. Demo day checklist
 
@@ -226,7 +226,10 @@ It asks the brief's questions, plus one that isn't in the notes, and saves the a
    1. Sign in from the **Demo students** picker, for example Emma Park.
    2. Open **Grades** to show the quiz marks.
    3. Open **MAI600 → Assistant**.
-   4. Ask "When is A3 due?" (expect Week 6, Thursday 11:59pm, page 7). Then ask "What is required for A3?" and something that isn't in the notes, for example "What room is the class in?".
+   4. Ask "When is A3 due?" (expect Week 6, Thursday 11:59pm, page 7).
+   5. Ask "What is the late submission penalty?". This is the **conflicting sources** test. The answer gives 5% per day (page 15), then adds "However, the unit documents disagree…", quoting page 12's 5%-then-10%-per-working-day rule. It shows the **Conflicting sources** banner and tells the student to check Canvas.
+   6. Ask something that isn't in the notes, for example "What room is the class in?" (expect "I cannot confirm").
+   7. If time allows, ask "What is required for A3?" (page 20).
 3. **Demo 2 (lecturer):**
    1. Sign out, then sign in with the lecturer's Google account.
    2. Open **MAI600 → Student support** to show the five students with their activity data and indicators.
@@ -250,6 +253,10 @@ It asks the brief's questions, plus one that isn't in the notes, and saves the a
 
 - **Risk model:** about a third of at-risk test students were missed (false negatives). It was trained on 400 fictional records and uses 4 inputs. See [ml/at-risk/README.md](at-risk/README.md#limitations-for-the-lecturer).
 - **Assistant:** it only knows the uploaded PDF and picks pages by keywords.
-  - The PDF itself disagrees about late penalties: page 12 says 5% for the first working day and then 10% for each working day after; pages 15, 18, 21 and 25 say 5% per day. The assistant may quote only one of them.
+  - **How the conflict test is met:** the PDF itself disagrees about late penalties. Page 12 says 5% for the first working day, then 10% for each working day after, and zero after 10 working days. Pages 15, 18, 21 and 25 say 5% per day, and nothing accepted after a week.
+    - The first answer usually quotes only page 15. So a second, narrow model call checks the shown pages for a different number or date on the same point.
+    - The second call's quote is verified like any other. It flagged three different wordings of the question in testing, with no false alarms on the other test questions.
+    - It's still a 4B model, so the check can miss a conflict. Students should treat Canvas as the final word.
+  - A flagged answer takes about 6–7 s, because of the extra call.
   - Dates are given as "Week 6, Thursday", not calendar dates.
 - **Privacy:** only the question and unit-document text are sent to Modal. No student records, marks or risk data are sent.

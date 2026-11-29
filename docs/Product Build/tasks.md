@@ -8,6 +8,16 @@ Our lecturer sets a deliverable each week, **due every Wednesday**. This file li
 
 > **Requirements extended on 18 Nov (v3):** the lecturer's *ASA Smart LMS* brief adds to the Session 4 AI tasks (v2), which still stand: a student course chatbot over unit documents, and lecturer risk labels from our trained model (logistic regression, compared with a Decision Tree baseline and a small MLP), demonstrated with a five-student MAI600 class. See [requirements/v3.md](../requirements/v3.md) and [ai-features-plan.md](ai-features-plan.md). Owner: Amora. Progress checkpoint Wed 25 Nov; final demo and presentation Thu 3 Dec.
 
+## Final demo: v3 AI features
+Due **Wed 2 Dec** (moved from Thu 3 Dec). Built on branch `feat/v3-ai-demo` (Amora, 29 Nov); not merged or deployed yet.
+
+- [x] At-risk model: logistic regression, Decision Tree baseline and MLP compared; MLP chosen; evidence in `ml/at-risk/README.md` · #120 · KAN-83
+- [x] Risk API and lecturer **Student support** page · #120
+- [x] `test-student` role, demo-student sign-in and MAI600 seed script · #143 · KAN-117
+- [x] Student course assistant: Qwen3.5-4B on Modal, sources, "I cannot confirm", and the conflict check (using the PDF's own late-penalty contradiction) · #123 · KAN-86
+- [ ] Merge to `main` and deploy (KAN-72), seed the live MAI600 class, rehearse both demos (Amora)
+- [ ] Presentation and progress report 2 (everyone speaks)
+
 ## Week 3 deliverable: AI at-risk prediction and quiz backend
 Due **Wed 18 Nov**. New requirement from the client (Session 4): make the LMS smarter with AI. See [Epic 6 #118](https://github.com/Red-dish/PerceptionLMS/issues/118).
 
@@ -38,7 +48,7 @@ Due **Wed 25 Nov**. Milestone "Deliverable 25 Nov" on GitHub.
 - v3 checkpoint: logistic regression, Decision Tree and MLP trained, compared and saved, risk API (#120), MAI600 seed data (#143), chatbot provider chosen (#123) (Amora)
 - Backend for pages (#36), rubrics (#45), discussions (#55), inbox (#56), calendar (#57) and notifications (#58) (Roshan)
 - User profile and settings (#32) (Amora)
-- Study recommendations (#124) are dropped: v3 doesn't include them. The course chatbot (#123) is v3 Feature A, due Thu 3 Dec (Amora)
+- Study recommendations (#124) are dropped: v3 doesn't include them. The course chatbot (#123) is v3 Feature A, due Wed 2 Dec (Amora)
 
 ## Week 2 deliverable: coursework API and grading view · KAN-68
 Due Wed 11 Nov. Closed on 15 Nov.

@@ -67,7 +67,7 @@ Amora oversees every epic. Apeksha is on every epic to track progress for the bu
 | Feature | API | Screens | Due |
 | --- | --- | --- | --- |
 | #119 Explore the student dataset (AI Task 1) | Amora | n/a | 18 Nov |
-| #120 At-risk student prediction (AI Task 2) | Amora | Amora | 18 Nov |
+| #120 At-risk student prediction (AI Task 2, v3 Feature B) | Built (Amora, 29 Nov) | Built (Amora) | 2 Dec demo |
 | #47 Quiz builder | Done (Roshan, PR #129) | Dipesh and Bishu | 25 Nov |
 | #48 Quiz taking and auto-grading | Done (Roshan, PR #130) | Dipesh and Bishu | 25 Nov |
 | #49 Teacher gradebook | Done (Roshan, PR #85) | Dipesh and Bishu | 25 Nov |
@@ -80,8 +80,9 @@ Amora oversees every epic. Apeksha is on every epic to track progress for the bu
 | #56 Inbox (direct messaging) | Roshan | Dipesh and Bishu | 25 Nov |
 | #57 Calendar | Roshan, if needed: mostly uses existing endpoints | Dipesh and Bishu | 25 Nov |
 | #58 Notifications | Roshan | Dipesh and Bishu | 25 Nov |
-| #123 Course chatbot | To be decided | To be decided | 25 Nov |
-| #124 Study recommendations | To be decided | To be decided | 25 Nov |
+| #123 Course chatbot (v3 Feature A) | Built (Amora, 29 Nov) | Built (Amora) | 2 Dec demo |
+| #143 Demo sign-in and MAI600 seed | Built (Amora, 29 Nov) | Built (Amora) | 2 Dec demo |
+| #124 Study recommendations | Dropped (not in v3) | n/a | n/a |
 
 **Already done (closed):** #28 Sign in with Google, #29 Roles and permissions, #30 Admin user management, #31 Admin course and enrolment management, #34 Course creation and settings, #35 Modules, #38 Course home and syllabus, #39 Course navigation, #41 Assignment creation, #42 Student submission, #43 Late, missing and resubmission handling, #44 Teacher grading view (Dipesh, PR #97), #50 Student grades view, #53 Dashboard, #54 Announcements.
 
