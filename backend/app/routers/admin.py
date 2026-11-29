@@ -68,6 +68,8 @@ def enrol(course_id: str, user_id: str, body: MemberSet, _: AdminUser):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "User not found")
     if not user["active"]:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "This user is deactivated")
+    if user["role"] == "test-student" and body.role != "student":
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "A test student can only be enrolled as a student")
     member = {
         "course_id": course_id,
         "user_id": user_id,

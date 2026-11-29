@@ -48,6 +48,19 @@ The proposed solution aims to reduce reliance on an external LMS and provide a p
 - Academic content oversight.
 - Platform configuration and audit records.
 
+### AI Features (requirements v3, ASA Smart LMS brief)
+- **Course assistant for students:**
+  - answers questions about a unit using only the approved unit documents, with the source page for each answer;
+  - says "I cannot confirm" when the documents don't cover a question;
+  - flags documents that disagree, and directs the student to Canvas.
+  - The model is Qwen3.5-4B, hosted on Modal.
+- **At-risk indicator for lecturers:**
+  - shows "Review recommended" or "Not flagged" for each student, from an ML model trained on 400 fictional records. A Decision Tree baseline, logistic regression and a small MLP were compared, and the MLP was chosen.
+  - It is a learning-support prompt, never shown to students and never used to penalise or notify anyone.
+- **Demo students:** fictional test-student accounts sign in without Google for the live demonstration, only while demo mode is on.
+
+Details: [ml/README.md](ml/README.md) (setup, deploy, demo) and [ml/at-risk/README.md](ml/at-risk/README.md) (model results).
+
 ### Future Enhancements
 - Attendance tracking.
 - Notifications and reminders.
@@ -138,5 +151,6 @@ Project success will be evaluated against agreed requirements, including:
 - **BA weekly reports:** every weekly business analyst report goes in [docs/BA Weekly Reports/](docs/BA%20Weekly%20Reports/README.md)
 - **System design:** [system-design.md](docs/Product%20Build/system-design.md)
 - **Backend API (FastAPI on AWS Lambda):** [backend/README.md](backend/README.md)
+- **AI features (v3):** [ml/README.md](ml/README.md)
 - **Work tracking:** the Perception LMS (KAN) project in [Jira](https://amorachk.atlassian.net/jira/software/projects/KAN). Each week's tasks sit under that week's epic; filter the board by your name to see your items.
 - **Screen designs:** the MVP screens in [Claude Design](https://claude.ai/artifact/54GwTGoU6hqVKNAhq4jscR), built from the earlier mockup in [UI-UX-Design/UI Design.html](UI-UX-Design/UI%20Design.html).

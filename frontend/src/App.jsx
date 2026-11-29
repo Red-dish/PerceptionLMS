@@ -3,6 +3,7 @@ import Layout from './components/Layout';
 import { Loading } from './components/ui';
 import { useAuth } from './lib/auth';
 import Assignments from './pages/course/Assignments';
+import Assistant from './pages/course/Assistant';
 import AssignmentDetail from './pages/course/AssignmentDetail';
 import CourseHome from './pages/course/CourseHome';
 import CourseLayout from './pages/course/CourseLayout';
@@ -10,6 +11,7 @@ import Gradebook from './pages/course/Gradebook';
 import GradeSubmission from './pages/course/GradeSubmission';
 import Modules from './pages/course/Modules';
 import People from './pages/course/People';
+import StudentSupport from './pages/course/StudentSupport';
 import { NewQuiz } from './pages/course/QuizDetail';
 import Courses from './pages/Courses';
 import AssignmentsOverview from './pages/AssignmentsOverview';
@@ -50,6 +52,8 @@ export default function App() {
             <Route index element={<CourseHome />} />
             <Route path="gradebook" element={<Gradebook />} />
             <Route path="modules" element={<Modules />} />
+            <Route path="assistant" element={<Assistant />} />
+            <Route path="support" element={<StudentSupport />} />
             <Route path="assignments" element={<Assignments />} />
             <Route path="assignments/new-quiz" element={<NewQuiz />} />
             <Route path="assignments/:assignmentId" element={<AssignmentDetail />} />

@@ -2,7 +2,10 @@
 
 The backend for Perception LMS: a Python 3.14 FastAPI app that runs on AWS Lambda.
 
-- **Sign-in:** Google ("Sign in with Google"). Only people an admin has added can get in.
+- **Sign-in:** Google ("Sign in with Google"). Only people an admin has added can get in. For the v3 demo, `test-student` accounts (fictional students with no Google account) sign in from a "Demo students" picker, but only while `DEMO_MODE` is on.
+- **AI (requirements v3):**
+  - An **at-risk indicator** for lecturers. It comes from a scikit-learn model saved in `app/ml/` and trained in [ml/at-risk/](../ml/at-risk/README.md).
+  - A **course assistant** that answers from approved unit documents, using Qwen on Modal. Setup, deploy and demo steps: [ml/README.md](../ml/README.md).
 - **Data:** one DynamoDB table.
 - **Files:** course materials and assignment submissions are stored in a private S3 bucket. Browsers upload and download them directly with short-lived signed links.
 - **Containers:** Podman builds the Lambda image and runs local stand-ins for DynamoDB and S3.
@@ -49,6 +52,12 @@ uv run --env-file .env uvicorn app.main:app --reload
 - `.env` is git-ignored, so your secrets stay on your computer. Never put real values in `.env.example`, because that file is committed.
 - The `lms-aws` container is an in-memory stand-in for DynamoDB and S3. Its data disappears when the container stops. Run `podman start lms-aws` and `scripts/local_setup.py` again to get it back. `podman run` only works the first time; after that it fails with "name already in use", so use `podman start lms-aws`.
 - Sign in from the frontend with the Google account listed in `ADMIN_EMAILS`. It becomes the first admin, who can then add everyone else.
+- **v3 demo class:**
+  - Set `DEMO_MODE=true` in `.env` to show the Demo students picker.
+  - Add a lecturer on the Users page.
+  - Run `uv run --env-file .env python scripts/seed_mai600.py --admin-email <your admin> --lecturer-email <lecturer>`.
+  - For the course assistant, also set `MODAL_CHAT_URL`, `MODAL_KEY` and `MODAL_SECRET` (see [ml/README.md](../ml/README.md#3-settings)). Without them, everything else still works.
+- **Dependency groups:** `uv sync` installs only what the API needs, which is also what goes into the Lambda image. The `ml` group (pandas, matplotlib) is only for retraining: `uv run --group ml python ../ml/at-risk/train.py`. The API must never import anything from that group.
 
 ## Run the tests
 
@@ -56,7 +65,7 @@ uv run --env-file .env uvicorn app.main:app --reload
 uv run pytest
 ```
 
-The tests use fake AWS services and a fake Google key. They need no internet access, Podman or AWS account.
+The tests use fake AWS services, a fake Google key and a fake language model (`tests/test_ai_features.py` replaces `chat.ask_llm`). They need no internet access, Podman, Modal or AWS account.
 
 ## Deploy to AWS
 
@@ -110,7 +119,8 @@ In Cloudflare, add a proxied CNAME from `perceptionlms.com` to the `frontend_web
 
 | Area | Endpoints | Who |
 | --- | --- | --- |
-| Sign-in | `POST /auth/google` | Anyone with an account |
+| Sign-in | `POST /auth/google` | Anyone with an account (not test students) |
+| Demo sign-in | `GET /auth/demo-accounts`, `POST /auth/demo` | Test students only, and only while `DEMO_MODE` is on (404 otherwise) |
 | Me | `GET /me`, `GET /me/dashboard`, `GET /me/grades` | Signed in |
 | Users | `GET/POST /admin/users`, `PATCH /admin/users/{id}` | Admin |
 | Courses and enrolments | `GET/POST /admin/courses`, `GET /admin/courses/{id}/members`, `PUT/DELETE /admin/courses/{id}/members/{userId}` | Admin |
@@ -125,6 +135,25 @@ In Cloudflare, add a proxied CNAME from `perceptionlms.com` to the `frontend_web
 | Gradebook | `GET /courses/{id}/gradebook`, `GET /courses/{id}/gradebook.csv` | Lecturer |
 | Late and missing work | `GET /courses/{id}/late-missing?status=` (lecturer), `GET /admin/late-missing?status=` (admin, every course) | As shown |
 | Announcements | `GET/POST /courses/{id}/announcements`, `PATCH/DELETE …/{announcementId}` | Enrolled (changes: lecturer) |
+| At-risk indicator | `GET /courses/{id}/risk`, `GET /courses/{id}/risk/{studentId}` | Lecturer and admin (students get 403) |
+| Activity data | `GET/PUT /courses/{id}/activity/{studentId}` (attendance %, missed work, weekly logins) | Lecturer and admin |
+| Course assistant | `POST /courses/{id}/chat`, `GET /courses/{id}/assistant/documents`, `POST /courses/{id}/modules/{moduleId}/materials/{materialId}/ingest` (lecturer) | Enrolled |
+
+**At-risk indicator:**
+- The API scores each enrolled student with the saved model (`app/risk.py`), on every request. The label is never stored.
+- **Inputs:**
+  - `quiz_average` is the mean percent of the course's marked quizzes;
+  - attendance, missed work and weekly logins come from the student's activity record.
+- **Each row returns:** the label ("Review recommended" or "Not flagged"), the probability, the exact `inputs`, the model's name and version, and each input next to the training averages.
+- A student with no quiz mark or no activity record shows "Not enough data".
+- Nothing is sent to students, and no one is notified.
+
+**Course assistant** (`app/chat.py`):
+1. A lecturer chooses which course files (PDF, TXT, MD) it may use. `…/ingest` stores their text one page per chunk.
+2. A question picks the 6 best-matching pages by keyword, then the model (`MODAL_CHAT_URL`) is asked to answer only from them, citing a word-for-word quote.
+3. Every quote is checked against the stored text. If no quote is valid, the answer becomes "I cannot confirm".
+4. A second, narrow pass asks the model whether another page gives a different number or date for the same thing. If its quote checks out, the answer adds that version and tells the student to check Canvas, with `conflict: true`. For MAI600, this is how the PDF's two late-penalty rules (page 12 against page 15) get flagged.
+5. Only the question and document text go to Modal. Each user can ask 30 questions a day (`CHAT_DAILY_LIMIT`). A cold or failed model call returns 503, "The assistant is waking up".
 
 **Rubrics** are criteria with rating levels, each rating worth some points. A rubric belongs to a course and any of its assignments can use it (`rubric_id`). Grading with `…/rubric-grade` takes one rating per criterion (plus optional comments), adds up the points and scales them to the assignment's `max_mark`, rounding to the nearest whole mark. The completed rubric is saved with the grade as `rubric_assessment`, a snapshot that later edits to the rubric don't change, and students see it with their grade once it's released (on the assignment and in `GET /me/grades`). A plain `…/grade` replaces it. A rubric in use can't be deleted.
 **Pages** are rich-text content written in the frontend's editor and sent as HTML. The API sanitises it on every save (`app/rich_text.py`, using nh3): headings, paragraphs, lists, quotes, code, tables, links (http, https, mailto), https images and videos, and YouTube or Vimeo embeds are kept; scripts, styles, event handlers such as `onclick`, `javascript:` and `data:` links, forms and other iframes are removed. A page can belong to a module (`module_id`), and `GET /courses/{id}` lists each module's pages. Students only see a page when it is published and its module (if any) is published. Deleting a module keeps its pages, moved out of the module and unpublished. A page can link course files with `file_ids`; reading the page returns them as `files`, each with a `download_path`. Students only get linked files in published modules, and deleting a file unlinks it from every page.
@@ -155,9 +184,13 @@ app/
   db.py            DynamoDB keys and helpers
   storage.py       S3 signed upload and download links
   models.py        request and response shapes
+  risk.py          at-risk scoring with the saved model
+  chat.py          course assistant: ingest, page picking, prompt, quote and conflict checks
+  ml/              the saved at-risk model and its model card (from ml/at-risk/train.py)
   routers/         one file per area of the API
-tests/             pytest tests with fake AWS and Google
-scripts/           local_setup.py (local table and bucket), deploy.py (Podman + Terraform)
+tests/             pytest tests with fake AWS, Google and language model
+scripts/           local_setup.py (local table and bucket), deploy.py (Podman + Terraform),
+                   seed_mai600.py (v3 demo class), chat_eval.py (chatbot evidence)
 infra/             Terraform for AWS
 Containerfile      the Lambda image Podman builds
 ```

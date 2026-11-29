@@ -5,7 +5,9 @@ from typing import Annotated, Literal, Self
 
 from pydantic import AwareDatetime, BaseModel, Field, model_validator
 
-Role = Literal["student", "lecturer", "admin"]
+# "test-student": a fictional demo student with no Google account. They sign in from the
+# demo picker while DEMO_MODE is on, and act as an ordinary student inside courses.
+Role = Literal["student", "lecturer", "admin", "test-student"]
 CourseRole = Literal["student", "lecturer"]
 MyCourseRole = Literal["student", "lecturer", "admin"]
 
@@ -24,6 +26,16 @@ class User(BaseModel):
     role: Role
     active: bool
     created_at: datetime
+
+
+class DemoLogin(BaseModel):
+    user_id: str
+
+
+class DemoAccount(BaseModel):
+    id: str
+    name: str
+    email: str
 
 
 class TokenResponse(BaseModel):

@@ -22,6 +22,16 @@ Bishu's earlier draft is still in git if you want to reuse code or design from i
 git show "ee7c2f8:UI-UX-Design/Frontend/client/src/pages/Dashboard.jsx"
 ```
 
+## New: v3 AI pages (29 Nov, Amora)
+
+These are on branch `feat/v3-ai-demo`, for the demo on Wed 2 Dec. Please don't restyle them before the demo without telling Amora.
+- **Sign-in page:** a "Demo students" list for the fictional test students. It only appears while the backend has `DEMO_MODE` on.
+- **Course → Assistant** (`pages/course/Assistant.jsx`): the course chatbot. Answers show their sources, plus a "Cannot confirm" badge or a "Conflicting sources" banner.
+- **Course → Student support** (`pages/course/StudentSupport.jsx`, lecturers and admins): at-risk indicators from the trained model, a details window (inputs, reasons, raw API response, activity form) and the model's limits.
+- **Roles:** `test-student` is treated as `student` everywhere (`lib/auth.jsx`).
+
+How it all runs: [ml/README.md](../ml/README.md).
+
 ## Get it running
 
 From the repo folder:
@@ -196,7 +206,7 @@ Only Amora can publish for now, because it needs AWS access. Automatic publishin
 2. **Send every API call through `src/lib/api.js`.** Don't call `fetch` from a page.
 3. **Don't change sign-in without talking to Amora.** That means `src/lib/auth.jsx`, `src/lib/api.js` and `src/components/GoogleButton.jsx`.
 4. **Leave `backend/` alone,** and leave AWS and Cloudflare to Amora.
-5. **Never commit `.env.local`,** passwords, tokens or demo logins.
+5. **Never commit `.env.local`,** passwords or tokens. The v3 demo students are different: they have no password, and the API only lets them sign in while `DEMO_MODE` is on.
 6. **Don't show made-up numbers as if they were real.** Charts and stats like attendance or progress need real data, which the API doesn't have yet.
 7. **Don't commit straight to `frontend`, `dev` or `main`.** GitHub blocks it anyway; always use a pull request.
 

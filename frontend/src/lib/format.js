@@ -10,7 +10,7 @@ export const formatDate = (value) => dateFormat.format(new Date(value));
 export const formatDateTime = (value) => dateTimeFormat.format(new Date(value));
 export const isPast = (value) => new Date(value) < new Date();
 
-export const roleLabels = { student: 'Student', lecturer: 'Lecturer', admin: 'Admin' };
+export const roleLabels = { student: 'Student', lecturer: 'Lecturer', admin: 'Admin', 'test-student': 'Test student (no Google)' };
 
 // The value for <input type="datetime-local">, which uses local time with no timezone.
 export function toLocalInput(value) {
