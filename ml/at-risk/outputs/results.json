@@ -1,0 +1,174 @@
+{
+  "dataset": {
+    "rows": 400,
+    "at_risk": 114,
+    "not_at_risk": 286,
+    "columns": [
+      "student_id",
+      "student_name",
+      "attendance_pct",
+      "quiz_average",
+      "missed_assignments",
+      "weekly_logins",
+      "days_since_login",
+      "at_risk"
+    ],
+    "features_used": [
+      "attendance_pct",
+      "quiz_average",
+      "missed_assignments",
+      "weekly_logins"
+    ],
+    "feature_summary": {
+      "attendance_pct": {
+        "mean": 76.2,
+        "std": 14.6,
+        "min": 25.0,
+        "max": 100.0
+      },
+      "quiz_average": {
+        "mean": 68.8,
+        "std": 17.6,
+        "min": 18.0,
+        "max": 100.0
+      },
+      "missed_assignments": {
+        "mean": 1.1,
+        "std": 1.0,
+        "min": 0.0,
+        "max": 5.0
+      },
+      "weekly_logins": {
+        "mean": 5.3,
+        "std": 2.4,
+        "min": 0.0,
+        "max": 13.0
+      },
+      "days_since_login": {
+        "mean": 4.9,
+        "std": 2.6,
+        "min": 0.0,
+        "max": 14.0
+      }
+    },
+    "means_by_class": {
+      "0": {
+        "attendance_pct": 79.7,
+        "quiz_average": 72.5,
+        "missed_assignments": 1.0,
+        "weekly_logins": 5.7
+      },
+      "1": {
+        "attendance_pct": 67.5,
+        "quiz_average": 59.6,
+        "missed_assignments": 1.6,
+        "weekly_logins": 4.4
+      }
+    }
+  },
+  "models": {
+    "Logistic regression": {
+      "settings": {
+        "C": 0.1
+      },
+      "cv": {
+        "recall": 0.7140350877192982,
+        "precision": 0.49925286669851887,
+        "accuracy": 0.709375,
+        "f2": 0.6540530679524987
+      },
+      "test": {
+        "accuracy": 0.775,
+        "recall_at_risk": 0.6956521739130435,
+        "precision_at_risk": 0.5925925925925926,
+        "confusion_matrix": {
+          "labels": [
+            "not at risk",
+            "at risk"
+          ],
+          "rows_true_cols_predicted": [
+            [
+              46,
+              11
+            ],
+            [
+              7,
+              16
+            ]
+          ]
+        }
+      }
+    },
+    "Decision Tree": {
+      "settings": {
+        "max_depth": 4,
+        "min_samples_leaf": 5
+      },
+      "cv": {
+        "recall": 0.6368421052631579,
+        "precision": 0.4216143856143856,
+        "accuracy": 0.646875,
+        "f2": 0.575800744110358
+      },
+      "test": {
+        "accuracy": 0.65,
+        "recall_at_risk": 0.6086956521739131,
+        "precision_at_risk": 0.42424242424242425,
+        "confusion_matrix": {
+          "labels": [
+            "not at risk",
+            "at risk"
+          ],
+          "rows_true_cols_predicted": [
+            [
+              38,
+              19
+            ],
+            [
+              9,
+              14
+            ]
+          ]
+        }
+      }
+    },
+    "MLP neural network": {
+      "settings": {
+        "alpha": 0.1,
+        "hidden_layer_sizes": [
+          32,
+          16
+        ]
+      },
+      "cv": {
+        "recall": 0.7257309941520468,
+        "precision": 0.5090740740740741,
+        "accuracy": 0.721875,
+        "f2": 0.6671044613848118
+      },
+      "test": {
+        "accuracy": 0.7,
+        "recall_at_risk": 0.6521739130434783,
+        "precision_at_risk": 0.4838709677419355,
+        "confusion_matrix": {
+          "labels": [
+            "not at risk",
+            "at risk"
+          ],
+          "rows_true_cols_predicted": [
+            [
+              41,
+              16
+            ],
+            [
+              8,
+              15
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "chosen": "MLP neural network",
+  "choice_reason": "Highest at-risk recall in 5-fold cross-validation on the training set (0.726); a missed student is worse than a false alarm."
+}

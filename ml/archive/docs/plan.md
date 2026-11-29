@@ -1,6 +1,6 @@
 # Student at-risk prediction: plan and handover
 
-> **Superseded on 18 Nov 2026. Don't start section 6 (Qwen retraining).** The lecturer issued a new brief (requirements v3): risk labels must come from a **Decision Tree and a small MLP**, scoring a five-student demo class, and the chatbot is a **student** chatbot over unit documents. Qwen is no longer needed. See `docs/requirements/v3.md` and `docs/Product Build/ai-features-plan.md`. This folder is archived at `ml/archive/v2.1-student-risk-qwen/` (see `ARCHIVE.md`). The text below is kept as a record of the v2.1 decisions.
+> **Superseded on 18 Nov 2026. Don't start section 6 (Qwen retraining).** The lecturer issued a new brief (requirements v3): risk labels must come from scoring a five-student demo class, and the chatbot is a **student** chatbot over unit documents. Qwen is no longer needed. See `docs/requirements/v3.md` and `docs/Product Build/ai-features-plan.md`. This folder is archived at `ml/archive/v2.1-student-risk-qwen/` (see `ARCHIVE.md`). The text below is kept as a record of the v2.1 decisions.
 
 **Updated:** 18 Nov 2026 · **Owner:** Amora · **Qwen retraining:** you (who built this folder)
 
@@ -63,7 +63,7 @@ Our own team requirements on top of the brief:
 It's solid engineering and the Lambda packaging saves us a lot of work. Two things have to change: it must be **retrained on the real CSV**, and the packaging script must handle that new run (section 6).
 
 ## 3. What Amora has done since
-- **Logistic regression trained on the real CSV:** `train_at_risk.py` (run with `uv run ml/student-risk/train_at_risk.py`).
+- **Logistic regression trained on the real CSV:** `train_at_risk.py` (run with `ml/archive/v2.1-student-risk-qwen/train_at_risk.py`).
   - **Split:** 320 to train and 80 to test, stratified, seed 42. **Results:** accuracy 77.5%, precision 69.2%, recall 39.1%; 5-fold cross-validation accuracy 79.0% (± 4.0%).
   - **Saved to** `at-risk-model/`: `at_risk_model.joblib`, plus `at_risk_model.json` with the weights and scaler, so the API can predict without scikit-learn.
   - **One new fictional student** (58% attendance, quiz average 47, 3 missed assignments, 2 logins a week, 9 days since last login) scores **92.1% at risk**. Main reasons: missed assignments, quiz average, weekly logins.

@@ -28,6 +28,8 @@ Open http://localhost:5173. The port must stay 5173, because Google sign-in and 
 
 **Signing in:** only people an admin has added can sign in, so ask Amora to add your Google account.
 
+**Demo students (v3):** while the backend has `DEMO_MODE` on, the sign-in page also lists fictional **test students**, such as Emma Park. Clicking one signs in without a password. Inside a course they act as ordinary students. `lib/auth.jsx` maps the `test-student` role to `student` for the rest of the app and keeps the real one as `user.accountRole`. Seed them with `backend/scripts/seed_mai600.py`; see [ml/README.md](../ml/README.md).
+
 **Working on the API too?** Run the backend locally ([backend/README.md](../backend/README.md)) and set `VITE_API_URL=http://localhost:8000` in `.env.local`. Restart `npm run dev` after changing `.env.local`.
 
 ## Rules
@@ -53,14 +55,15 @@ src/
   pages/
     Login, Dashboard, Courses, Grades, Users
     course/           CourseLayout (the course menu), CourseHome, Modules,
-                      Assignments, AssignmentDetail, AssignmentForm, People
+                      Assignments, AssignmentDetail, AssignmentForm, People,
+                      Assistant (course chatbot), StudentSupport (at-risk indicators)
 ```
 
 ## Which page uses which endpoint
 
 | Page | Who sees it | Endpoints |
 | --- | --- | --- |
-| Login | Everyone | `POST /auth/google` |
+| Login | Everyone | `POST /auth/google`; the Demo students list uses `GET /auth/demo-accounts` and `POST /auth/demo` |
 | Dashboard | Everyone, different for each role | `GET /me/dashboard`, and `GET /admin/users` for admins |
 | Courses | Everyone; admins can also create | `GET /courses`, `POST /admin/courses` |
 | Course home | Enrolled; lecturers can post | `GET`, `POST` and `DELETE /courses/{id}/announcements` |
@@ -69,7 +72,9 @@ src/
 | Assignment detail | Students submit; lecturers mark | `…/submission`, `…/submissions`, `…/grade` and `…/download` |
 | Grades | Students | `GET /me/grades` |
 | People | Admins | `/admin/courses/{id}/members` and `GET /admin/users` |
-| Users | Admins | `GET`, `POST` and `PATCH /admin/users` |
+| Users | Admins | `GET`, `POST` and `PATCH /admin/users`; the role list includes "Test student (no Google)" |
+| Assistant (course tab) | Enrolled | `POST /courses/{id}/chat`, `GET …/assistant/documents`; lecturers also see the course files with "Use for assistant" (`POST …/materials/{id}/ingest`) |
+| Student support (course tab) | Lecturers and admins | `GET /courses/{id}/risk`, `PUT /courses/{id}/activity/{studentId}` |
 
 The API's full list, with a way to try each endpoint, is at `/docs` on the backend.
 
@@ -89,7 +94,7 @@ These need backend work first, so they aren't in the app:
 - A course's member list for lecturers (only admins can read it)
 - Marking materials as complete, and course progress
 
-Attendance is on the [Later list](../docs/Product%20Build/tasks.md). The earlier design draft is in git at commit `ee7c2f8`, under `UI-UX-Design/Frontend/`.
+Attendance isn't tracked by the app. For the v3 at-risk demo, the lecturer types each student's attendance, missed work and weekly logins into the activity record on **Student support → Details**. Real attendance tracking is on the [Later list](../docs/Product%20Build/tasks.md). The earlier design draft is in git at commit `ee7c2f8`, under `UI-UX-Design/Frontend/`.
 
 ## Online quizzes
 

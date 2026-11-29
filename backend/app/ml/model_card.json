@@ -1,0 +1,77 @@
+{
+  "model_name": "MLP neural network",
+  "model_version": "v3.0",
+  "trained_on": "2026-11-29",
+  "sklearn_version": "1.9.1",
+  "features": [
+    "attendance_pct",
+    "quiz_average",
+    "missed_assignments",
+    "weekly_logins"
+  ],
+  "threshold": 0.5,
+  "labels": {
+    "1": "Review recommended",
+    "0": "Not flagged"
+  },
+  "dataset": {
+    "file": "ml/dataset/students_demo.csv",
+    "sha256": "da4c1caa976ed98822388b2673ea9ff107df0194c03ae7b395421b88ed1c5b65",
+    "rows": 400
+  },
+  "split": {
+    "test_size": 0.2,
+    "stratified": true,
+    "seed": 42
+  },
+  "choice_reason": "Highest at-risk recall in 5-fold cross-validation on the training set (0.726); a missed student is worse than a false alarm.",
+  "settings": {
+    "alpha": 0.1,
+    "hidden_layer_sizes": [
+      32,
+      16
+    ]
+  },
+  "cv": {
+    "recall": 0.7257309941520468,
+    "precision": 0.5090740740740741,
+    "accuracy": 0.721875,
+    "f2": 0.6671044613848118
+  },
+  "test": {
+    "accuracy": 0.7,
+    "recall_at_risk": 0.6521739130434783,
+    "precision_at_risk": 0.4838709677419355,
+    "confusion_matrix": {
+      "labels": [
+        "not at risk",
+        "at risk"
+      ],
+      "rows_true_cols_predicted": [
+        [
+          41,
+          16
+        ],
+        [
+          8,
+          15
+        ]
+      ]
+    }
+  },
+  "training_means_by_class": {
+    "at_risk": {
+      "attendance_pct": 68.96,
+      "quiz_average": 59.12,
+      "missed_assignments": 1.6,
+      "weekly_logins": 4.33
+    },
+    "not_at_risk": {
+      "attendance_pct": 79.26,
+      "quiz_average": 72.19,
+      "missed_assignments": 0.99,
+      "weekly_logins": 5.69
+    }
+  },
+  "note": "A learning-support flag, not proof that a student will fail. Never use it to penalise or notify students."
+}

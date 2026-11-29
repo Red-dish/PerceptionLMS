@@ -3,7 +3,7 @@
 The lecturer's requirements have changed several times. This folder keeps **one file per version**, so the team always knows which one is current and why things changed.
 
 ## Current: [v2](v2.md) (at-risk prediction), extended by [v3, the ASA Smart LMS brief](v3.md)
-- **Final demo and presentation:** Thu 3 Dec 2026. **Progress checkpoint:** Wed 25 Nov 2026.
+- **Final demo and presentation:** Wed 2 Dec 2026 (moved from Thu 3 Dec on 29 Nov). **Progress checkpoint:** Wed 25 Nov 2026.
 - **Plan:** [ai-features-plan.md](../Product%20Build/ai-features-plan.md).
 
 | Version | Date | Source | Status | In one line |
