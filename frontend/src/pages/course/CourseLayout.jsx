@@ -9,7 +9,8 @@ function tabs(myRole) {
     ['', 'Home'],
     ['modules', 'Modules'],
     ['assignments', 'Assignments'],
-    ...(myRole !== 'student' ? [['gradebook', 'Gradebook']] : []),
+    ['assistant', 'Assistant'],
+    ...(myRole !== 'student' ? [['gradebook', 'Gradebook'], ['support', 'Student support']] : []),
     // The API only lets admins read a course's member list.
     ...(myRole === 'admin' ? [['people', 'People']] : []),
   ];

@@ -3,7 +3,7 @@ from fastapi import APIRouter, HTTPException, status
 from app import db
 from app.auth import issue_token, verify_google_token
 from app.config import get_settings
-from app.models import GoogleLogin, TokenResponse
+from app.models import DemoAccount, DemoLogin, GoogleLogin, TokenResponse
 
 router = APIRouter(prefix="/auth", tags=["sign-in"])
 
@@ -19,6 +19,32 @@ def sign_in_with_google(body: GoogleLogin):
         raise HTTPException(
             status.HTTP_403_FORBIDDEN, "Your account has not been set up yet. Ask an administrator to add you."
         )
+    if user["role"] == "test-student":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Test student accounts sign in from the demo picker")
     if not user["active"]:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Your account has been deactivated")
+    return {"access_token": issue_token(user), "user": user}
+
+
+def _require_demo_mode() -> None:
+    if not get_settings().demo_mode:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Demo sign-in is turned off")
+
+
+@router.get("/demo-accounts", response_model=list[DemoAccount])
+def demo_accounts():
+    """The fictional test students anyone can sign in as, only while DEMO_MODE is on."""
+    _require_demo_mode()
+    users = [db.strip_keys(item) for item in db.query(db.ORG, "USER#")]
+    accounts = [user for user in users if user["role"] == "test-student" and user["active"]]
+    return sorted(accounts, key=lambda user: user["name"].lower())
+
+
+@router.post("/demo", response_model=TokenResponse)
+def sign_in_as_demo_student(body: DemoLogin):
+    """Sign in as a test student without a password. Only test students, only in demo mode."""
+    _require_demo_mode()
+    user = db.get_user(body.user_id)
+    if user is None or user["role"] != "test-student" or not user["active"]:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Only active test student accounts can use demo sign-in")
     return {"access_token": issue_token(user), "user": user}
