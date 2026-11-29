@@ -10,6 +10,7 @@ from app.routers import (
     announcements,
     assignments,
     calendar,
+    chat,
     courses,
     discussions,
     gradebook,
@@ -20,6 +21,7 @@ from app.routers import (
     pages,
     quiz_attempts,
     quizzes,
+    risk,
     rubrics,
     tracking,
 )
@@ -53,6 +55,8 @@ for router in (
     inbox.router,
     calendar.router,
     notifications.router,
+    risk.router,
+    chat.router,
 ):
     app.include_router(router)
 

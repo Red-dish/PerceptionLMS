@@ -78,3 +78,29 @@ variable "log_retention_days" {
   type        = number
   default     = 30
 }
+
+variable "demo_mode" {
+  description = "Lets test-student accounts sign in from the demo picker without Google. Turn off after the demo."
+  type        = bool
+  default     = false
+}
+
+variable "modal_chat_url" {
+  description = "URL of the course assistant endpoint on Modal (printed by `modal deploy ml/chatbot-modal/serve.py`)."
+  type        = string
+  default     = ""
+}
+
+variable "modal_key" {
+  description = "Modal proxy auth token ID (wk-...). Keep it in terraform.tfvars, never in git."
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "modal_secret" {
+  description = "Modal proxy auth token secret (ws-...). Keep it in terraform.tfvars, never in git."
+  type        = string
+  default     = ""
+  sensitive   = true
+}

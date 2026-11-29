@@ -11,7 +11,11 @@ Deliverables are due **every Wednesday**. Progress reports are due from everyone
 - [x] **Screens merged:** quizzes #47/#48, the redesign (KAN-65), attempt history #42, gradebook #49 and CSV export #51.
 - [ ] **Frontend quality check (Bishu):** the redesign, quizzes, gradebook, CSV and attempt history, against the local API. Then tick the GitHub checklists and move the KAN tickets from In Review to Done.
 - [ ] **Deploy (Amora) · KAN-72:** `dev` → `main`, the API, then the website. The live API is from 3 Nov and the website from 9 Nov, so none of the above is live yet.
-- [ ] **AI for the demo (Amora):** risk models, API and lecturer view #120; demo sign-in and MAI600 seed #143; student chatbot #123.
+- [ ] **AI for the demo (Amora), demo now Wed 2 Dec:** built locally on `feat/v3-ai-demo` (29 Nov), not yet merged or deployed.
+  - [x] Risk models compared (LR, Decision Tree, MLP; MLP chosen), risk API and lecturer "Student support" view #120
+  - [x] `test-student` role, demo-student sign-in and MAI600 seed script #143
+  - [x] Student course assistant: API, quote checking and Assistant page #123
+  - [ ] Deploy the Qwen3.5-4B model on Modal, set the Modal token in Terraform, then deploy and seed live
 
 **Week 3, due Wed 18 Nov 2026 (GitHub milestone "Deliverable 18 Nov"):**
 

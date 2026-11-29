@@ -1,5 +1,12 @@
 # AI features plan (requirements v2 + v3)
 
+> **Decided 29 Nov 2026; these replace the open choices below:**
+> - **Chatbot:** stock **Qwen/Qwen3.5-4B on Modal**, one L4 GPU, scales to zero, behind a proxy auth token. Not Bedrock or Groq.
+> - **Sign-in:** a **`test-student` role** for the 5 demo students, with a demo picker while `DEMO_MODE` is on. The lecturer is a team member's Google account (no `mmotahar@` account).
+> - **Model:** the **MLP** was chosen on cross-validated at-risk recall. Results are in `ml/at-risk/README.md`.
+> - **Date conflicts:** only one knowledge document exists, so the conflict rule is built and tested but not demonstrated.
+> - **Demo moved to Wed 2 Dec.**
+
 **Status:** draft for review, 18 Nov 2026; updated 19 Nov. Covers requirements **v2** (Session 4: the at-risk model) and **v3**, the ASA Smart LMS brief, which adds to v2; see [requirements/v2.md](../requirements/v2.md), [requirements/v3.md](../requirements/v3.md) and the version history in [requirements/](../requirements/README.md).
 **Aim:** meet the v3 definition of done at the lowest running cost, reusing what the LMS already has. We don't have to use the tools the brief suggests, as long as the end requirements are met.
 
