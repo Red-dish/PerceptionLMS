@@ -4,3 +4,9 @@ google_client_id = "your-client-id.apps.googleusercontent.com"
 admin_emails     = ["you@example.com"]
 allowed_origins  = ["http://localhost:5173"]
 # allowed_domain = "your-college-workspace-domain"
+
+# v3 demo: test-student sign-in and the course assistant on Modal.
+# demo_mode      = true
+# modal_chat_url = "https://<workspace>--mai600-assistant-assistant-chat.modal.run"
+# modal_key      = "wk-..."
+# modal_secret   = "ws-..."

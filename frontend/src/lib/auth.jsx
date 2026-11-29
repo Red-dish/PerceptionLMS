@@ -5,6 +5,11 @@ const AuthContext = createContext(null);
 
 export const useAuth = () => useContext(AuthContext);
 
+// A test student (a fictional demo account with no Google sign-in) uses the app exactly as a
+// student does, so the rest of the app only ever sees role "student". accountRole keeps the real one.
+const asAppUser = (user) =>
+  user && { ...user, accountRole: user.role, role: user.role === 'test-student' ? 'student' : user.role };
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(Boolean(getToken()));
@@ -16,7 +21,7 @@ export function AuthProvider({ children }) {
     api
       .get('/me')
       .then((me) => {
-        if (!cancelled) setUser(me);
+        if (!cancelled) setUser(asAppUser(me));
       })
       .catch((error) => {
         if (cancelled) return;
@@ -45,7 +50,15 @@ export function AuthProvider({ children }) {
     setNotice('');
     const { access_token: token, user: signedIn } = await api.post('/auth/google', { credential });
     setToken(token);
-    setUser(signedIn);
+    setUser(asAppUser(signedIn));
+  }, []);
+
+  // Demo sign-in for test students; the API only allows it while DEMO_MODE is on.
+  const demoSignIn = useCallback(async (userId) => {
+    setNotice('');
+    const { access_token: token, user: signedIn } = await api.post('/auth/demo', { user_id: userId });
+    setToken(token);
+    setUser(asAppUser(signedIn));
   }, []);
 
   const signOut = useCallback(() => {
@@ -56,7 +69,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, notice, signIn, signOut }}>
+    <AuthContext.Provider value={{ user, loading, notice, signIn, demoSignIn, signOut }}>
       {children}
     </AuthContext.Provider>
   );

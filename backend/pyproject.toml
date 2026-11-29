@@ -6,8 +6,12 @@ requires-python = ">=3.14"
 dependencies = [
     "boto3>=1.40",
     "fastapi>=0.120",
+    "httpx>=0.28",
     "mangum>=0.19",
+    "nh3>=0.3.8",
     "pyjwt[crypto]>=2.10",
+    "pypdf>=6",
+    "scikit-learn>=1.7",
 ]
 
 [dependency-groups]
@@ -16,6 +20,10 @@ dev = [
     "moto[dynamodb,s3]>=5.1",
     "pytest>=8.4",
     "uvicorn>=0.38",
+]
+ml = [
+    "matplotlib>=3.11.2",
+    "pandas>=3.1.1",
 ]
 
 [tool.uv]

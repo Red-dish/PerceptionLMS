@@ -18,6 +18,13 @@ class Settings:
     allowed_origins: list[str]
     token_ttl_minutes: int
     max_upload_mb: int
+    # Lets test-student accounts sign in from the demo picker. Turn off after the demo.
+    demo_mode: bool
+    # The Modal chatbot endpoint and its proxy-auth token (see ml/chatbot-modal/).
+    modal_chat_url: str | None
+    modal_key: str | None
+    modal_secret: str | None
+    chat_daily_limit: int
 
 
 def _split(value: str) -> list[str]:
@@ -36,4 +43,9 @@ def get_settings() -> Settings:
         allowed_origins=_split(os.environ.get("ALLOWED_ORIGINS", "")),
         token_ttl_minutes=int(os.environ.get("TOKEN_TTL_MINUTES", "480")),
         max_upload_mb=int(os.environ.get("MAX_UPLOAD_MB", "20")),
+        demo_mode=os.environ.get("DEMO_MODE", "").lower() in ("1", "true", "yes"),
+        modal_chat_url=os.environ.get("MODAL_CHAT_URL") or None,
+        modal_key=os.environ.get("MODAL_KEY") or None,
+        modal_secret=os.environ.get("MODAL_SECRET") or None,
+        chat_daily_limit=int(os.environ.get("CHAT_DAILY_LIMIT", "30")),
     )

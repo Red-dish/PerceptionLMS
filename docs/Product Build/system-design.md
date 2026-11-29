@@ -27,6 +27,25 @@ API Gateway (HTTP API) ──► Lambda: FastAPI app, Python 3.14 container imag
 | Build | Podman builds the Lambda container image | Same image locally and in AWS |
 | Infrastructure | Terraform | Every AWS resource is written down and repeatable |
 
+### AI features (requirements v3)
+
+```
+Lecturer ── GET /courses/{id}/risk ──► Lambda loads app/ml/at_risk_model.joblib (scikit-learn MLP)
+                                        inputs: quiz average (gradebook) + activity record (DynamoDB)
+Student ─── POST /courses/{id}/chat ─► Lambda picks matching unit-document pages (DynamoDB chunks)
+                                        ──HTTPS + proxy token──► Modal: Qwen/Qwen3.5-4B on one GPU (vLLM)
+                                        ◄── JSON answer; every quote checked; second pass checks for conflicts
+```
+
+| Part | Choice | Why |
+| --- | --- | --- |
+| At-risk model | MLP chosen over logistic regression and a Decision Tree baseline, on cross-validated at-risk recall; trained offline in `ml/at-risk/` | Small and fast, so it runs inside the existing Lambda with no extra cost. The label always comes from the saved model |
+| Chat model | Stock Qwen3.5-4B on Modal: one L4 GPU, with an A10 or L40S as fallback; scales to zero | Our own hosted model on the team's Modal credit. Only unit-document text and the question leave AWS |
+| Grounding | Keyword page picking, no vector database; quotes verified against the stored text | The unit documents are small, and verified quotes stop the bot inventing a source |
+| Demo sign-in | `test-student` role with a picker, only while `DEMO_MODE` is on | The brief's fictional students have no Google accounts |
+
+Run and deploy steps: [ml/README.md](../../ml/README.md).
+
 ## Sign-in and access
 
 - **Who can sign in:** only people an admin has added, by email. The emails in `admin_emails` become admins on their first sign-in, so the first admin can get in.
@@ -55,9 +74,13 @@ There is one table with keys `PK` and `SK`, plus one index, `GSI1`, with keys `G
 | Enrolment | `COURSE#<courseId>` | `MEMBER#<userId>` | `USER#<userId>` | `COURSE#<courseId>` |
 | Module | `COURSE#<courseId>` | `MODULE#<moduleId>` | | |
 | Material | `COURSE#<courseId>` | `MATERIAL#<moduleId>#<materialId>` | | |
+| Content page | `COURSE#<courseId>` | `PAGE#<pageId>` | | |
 | Assignment | `COURSE#<courseId>` | `ASSIGNMENT#<assignmentId>` | | |
 | Submission | `ASSIGNMENT#<assignmentId>` | `SUBMISSION#<studentId>` | `USER#<studentId>` | `SUBMISSION#<assignmentId>` |
 | Resubmission or extension | `ASSIGNMENT#<assignmentId>` | `GRANT#<studentId>` | | |
+| Rubric | `COURSE#<courseId>` | `RUBRIC#<rubricId>` | | |
+| Quiz question | `ASSIGNMENT#<quizId>` | `QUESTION#<questionId>` | | |
+| Quiz attempt | `ASSIGNMENT#<quizId>` | `ATTEMPT#<attemptId>` | | |
 | Announcement | `COURSE#<courseId>` | `ANNOUNCEMENT#<announcementId>` | | |
 
 | Question the app asks | How |
@@ -87,6 +110,16 @@ The shared rules are in `backend/app/coursework.py`.
 - Submissions: `courses/<courseId>/submissions/<assignmentId>/<studentId>/<uploadId>/<fileName>`. Earlier attempts keep their files.
 
 Downloads are sent as attachments, so a file can't run as a web page on the site.
+
+### AI items in the table
+
+| Item | PK | SK |
+| --- | --- | --- |
+| Activity record (attendance %, missed work, weekly logins) | `COURSE#<courseId>` | `ACTIVITY#<studentId>` |
+| Unit-document chunk for the assistant (one page) | `COURSE#<courseId>` | `CHUNK#<materialId>#<nnnn>` |
+| Daily question counter | `USER#<userId>` | `CHATCOUNT#<yyyy-mm-dd>` |
+
+Risk labels are never stored: the model scores students each time the page is opened.
 
 ## Known limits of the MVP
 

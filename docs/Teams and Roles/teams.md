@@ -31,13 +31,15 @@ This team doesn't build features: every v1 feature is owned by the technical tea
 
 | Role | Person | Owns | Backs up |
 | --- | --- | --- | --- |
-| 5. Business team lead and business analyst | Apeksha | Leading the business team, market and competitor research, business case and cost comparison with Canvas, personas, design review with Bishu, usability testing, rollout and adoption plan | Role 6 |
+| 5. Business team lead and business analyst | Apeksha | Leading the business team, market and competitor research, business case and cost comparison with Canvas, personas, design review with Bishu, usability testing, rollout and adoption plan, a weekly BA report in [`docs/BA Weekly Reports/`](../BA%20Weekly%20Reports/README.md) | Role 6 |
 | 6. Project manager and governance lead | Nancy | Scope and user stories, Jira board, meetings and minutes, RACI chart, risk register, decision log, final report and presentation | Role 7 |
 | 7. Compliance and risk officer | Yogesh (Yoodem) | Privacy law requirements, privacy policy and terms, copyright for lecturer content, accessibility (WCAG) audit, data protection impact assessment, security and data-retention policies | Role 5 |
 
 **This week (to 18 Nov):** Apeksha does the AI requirement analysis (#121). Nancy writes a short ethics and privacy note on AI at-risk prediction (#122). Yogesh's compliance docs (privacy policy and terms, copyright, DPIA, data retention) are done and in `docs/Compliance/`; the WCAG audit (#102) still needs a PR with the right path.
 
 **Progress reports:** every team member submits one every two weeks, on a Thursday: 19 Nov, 3 Dec and 17 Dec (the last one).
+
+**BA weekly reports:** from Week 4, Apeksha writes a business analyst report every week. All of them go in [`docs/BA Weekly Reports/`](../BA%20Weekly%20Reports/README.md), named `week-NN-ba-report.md`.
 
 Work is tracked in the Perception LMS (KAN) Jira project, which mirrors the GitHub epics below: one Jira epic per GitHub epic, and one Jira task per GitHub feature. Deliverables are due every Wednesday; see [tasks.md](../Product%20Build/tasks.md) for this week's list.
 
@@ -60,14 +62,14 @@ Amora oversees every epic. Apeksha is on every epic to track progress for the bu
 
 ### Who builds each open feature (from 15 Nov)
 
-**Roshan builds the API**, then hands over to **Dipesh and Bishu**, who design and build the screens together. Amora builds the AI features and profile. "Done" in the API column means the endpoints are merged and tested, so the screens can start. The gradebook, CSV and files endpoints aren't deployed yet (KAN-72).
+**Roshan builds the API**, then hands over to **Dipesh and Bishu**, who design and build the screens together. Amora builds the AI features and profile. "Done" in the API column means the endpoints are merged and tested, so the screens can start. The gradebook, CSV, files and quiz endpoints aren't deployed yet (KAN-72), so build against a local backend for now.
 
 | Feature | API | Screens | Due |
 | --- | --- | --- | --- |
 | #119 Explore the student dataset (AI Task 1) | Amora | n/a | 18 Nov |
-| #120 At-risk student prediction (AI Task 2) | Amora | Amora | 18 Nov |
-| #47 Quiz builder | Roshan, by 18 Nov | Dipesh and Bishu | 25 Nov |
-| #48 Quiz taking and auto-grading | Roshan, by 18 Nov | Dipesh and Bishu | 25 Nov |
+| #120 At-risk student prediction (AI Task 2, v3 Feature B) | Built (Amora, 29 Nov) | Built (Amora) | 2 Dec demo |
+| #47 Quiz builder | Done (Roshan, PR #129) | Dipesh and Bishu | 25 Nov |
+| #48 Quiz taking and auto-grading | Done (Roshan, PR #130) | Dipesh and Bishu | 25 Nov |
 | #49 Teacher gradebook | Done (Roshan, PR #85) | Dipesh and Bishu | 25 Nov |
 | #51 Grade export (CSV) | Done (Roshan, PR #85) | Dipesh and Bishu | 25 Nov |
 | #37 Files | Part done (Roshan, PR #85): folders and linking left | Dipesh and Bishu | 25 Nov |
@@ -78,8 +80,9 @@ Amora oversees every epic. Apeksha is on every epic to track progress for the bu
 | #56 Inbox (direct messaging) | Roshan | Dipesh and Bishu | 25 Nov |
 | #57 Calendar | Roshan, if needed: mostly uses existing endpoints | Dipesh and Bishu | 25 Nov |
 | #58 Notifications | Roshan | Dipesh and Bishu | 25 Nov |
-| #123 Course chatbot | To be decided | To be decided | 25 Nov |
-| #124 Study recommendations | To be decided | To be decided | 25 Nov |
+| #123 Course chatbot (v3 Feature A) | Built (Amora, 29 Nov) | Built (Amora) | 2 Dec demo |
+| #143 Demo sign-in and MAI600 seed | Built (Amora, 29 Nov) | Built (Amora) | 2 Dec demo |
+| #124 Study recommendations | Dropped (not in v3) | n/a | n/a |
 
 **Already done (closed):** #28 Sign in with Google, #29 Roles and permissions, #30 Admin user management, #31 Admin course and enrolment management, #34 Course creation and settings, #35 Modules, #38 Course home and syllabus, #39 Course navigation, #41 Assignment creation, #42 Student submission, #43 Late, missing and resubmission handling, #44 Teacher grading view (Dipesh, PR #97), #50 Student grades view, #53 Dashboard, #54 Announcements.
 
@@ -88,10 +91,10 @@ Amora oversees every epic. Apeksha is on every epic to track progress for the bu
 The code in the app today was written by:
 
 - **Amora:** the API and the screens for every closed feature listed above apart from #44, plus sign-in, hosting, the domain and deployment.
-- **Roshan:** the coursework backend in PR #85. That's files, late and missing work, resubmissions and extensions, the gradebook and CSV export, scheduled announcements, and the new assignment settings.
+- **Roshan:** the coursework backend in PR #85. That's files, late and missing work, resubmissions and extensions, the gradebook and CSV export, scheduled announcements, and the new assignment settings. Also the quiz builder and quiz taking backend (#47 and #48, PRs #129 and #130, merged 16 Nov), with a clickable mock-up in `UI-UX-Design/Quizzes-Gradebook/`.
 - **Dipesh:** the lecturer grading view (#44, PR #97, merged 15 Nov).
 - **Bishu:** no code in the app yet. Earlier frontend drafts (PR #25, reverted in PR #59, and PR #62, not merged) aren't part of the current app.
-- **Yogesh:** the compliance docs in `docs/Compliance/` (PRs #103 to #106).
+- **Yogesh:** the compliance docs in `docs/Compliance/` (PRs #103 to #106), and the WCAG 2.2 accessibility audit (PR #131, merged 16 Nov).
 
 Some closed GitHub issues and Jira items are assigned to the person they were planned for rather than the person who built them.
 

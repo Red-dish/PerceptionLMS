@@ -70,6 +70,23 @@ def grant_key(assignment_id: str, student_id: str) -> tuple[str, str]:
     return f"ASSIGNMENT#{assignment_id}", f"GRANT#{student_id}"
 
 
+def question_key(quiz_id: str, question_id: str) -> tuple[str, str]:
+    """A quiz question. A quiz is an assignment, so it lives in the assignment's partition."""
+    return f"ASSIGNMENT#{quiz_id}", f"QUESTION#{question_id}"
+
+
+def quiz_attempt_key(quiz_id: str, attempt_id: str) -> tuple[str, str]:
+    return f"ASSIGNMENT#{quiz_id}", f"ATTEMPT#{attempt_id}"
+
+
+def rubric_key(course_id: str, rubric_id: str) -> tuple[str, str]:
+    """A grading rubric. Assignments in the course point to it with rubric_id."""
+    return f"COURSE#{course_id}", f"RUBRIC#{rubric_id}"
+def page_key(course_id: str, page_id: str) -> tuple[str, str]:
+    """A rich-text content page. It can belong to a module (module_id) or stand alone."""
+    return f"COURSE#{course_id}", f"PAGE#{page_id}"
+
+
 def announcement_key(course_id: str, announcement_id: str) -> tuple[str, str]:
     return f"COURSE#{course_id}", f"ANNOUNCEMENT#{announcement_id}"
 

@@ -235,6 +235,11 @@ data "aws_iam_policy_document" "api" {
     resources = [aws_dynamodb_table.data.arn, "${aws_dynamodb_table.data.arn}/index/*"]
   }
   statement {
+    sid       = "CommunicationWrites"
+    actions   = ["dynamodb:ConditionCheckItem", "dynamodb:UpdateItem"]
+    resources = [aws_dynamodb_table.data.arn]
+  }
+  statement {
     sid       = "Files"
     actions   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
     resources = ["${aws_s3_bucket.files.arn}/*"]
@@ -259,7 +264,8 @@ resource "aws_lambda_function" "api" {
   image_uri     = "${aws_ecr_repository.api.repository_url}@${data.aws_ecr_image.api.image_digest}"
   architectures = ["x86_64"]
   memory_size   = 512
-  timeout       = 15
+  # The course assistant waits on the Modal model; API Gateway's own limit is 30 s.
+  timeout       = 29
 
   environment {
     variables = {
@@ -270,6 +276,10 @@ resource "aws_lambda_function" "api" {
       ADMIN_EMAILS     = join(",", var.admin_emails)
       ALLOWED_ORIGINS  = join(",", var.allowed_origins)
       ALLOWED_DOMAIN   = var.allowed_domain
+      DEMO_MODE        = var.demo_mode ? "true" : "false"
+      MODAL_CHAT_URL   = var.modal_chat_url
+      MODAL_KEY        = var.modal_key
+      MODAL_SECRET     = var.modal_secret
     }
   }
 

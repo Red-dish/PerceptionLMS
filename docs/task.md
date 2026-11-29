@@ -4,17 +4,32 @@ The to-do list for the whole technical team: Amora, Roshan, Dipesh and Bishu. Ti
 
 ## Current goal
 
-Deliverables are due **every Wednesday**. Progress reports are due from everyone every other Thursday: **19 Nov**, 3 Dec, 17 Dec.
+Deliverables are due **every Wednesday**. Progress reports are due from everyone every other Thursday: **19 Nov**, 3 Dec, 17 Dec. **The final demo is Wed 2 Dec** (moved from Thu 3 Dec).
+
+**Status 28 Nov 2026 (final demo Thu 3 Dec):**
+- [x] **Backend for Epics 2–5 merged on `dev`:** pages #36, files from pages #37, rubrics #45 (Roshan); discussions, inbox, calendar and notifications #55–#58 (Dipesh). Works locally; 85 tests pass once the `assignments.py` merge fix lands (PR #165, Amora; Roshan to review).
+- [x] **Screens merged:** quizzes #47/#48, the redesign (KAN-65), attempt history #42, gradebook #49 and CSV export #51.
+- [ ] **Frontend quality check (Bishu):** the redesign, quizzes, gradebook, CSV and attempt history, against the local API. Then tick the GitHub checklists and move the KAN tickets from In Review to Done.
+- [ ] **Deploy (Amora) · KAN-72:** `dev` → `main`, the API, then the website. The live API is from 3 Nov and the website from 9 Nov, so none of the above is live yet.
+- [ ] **AI for the demo (Amora), demo now Wed 2 Dec:** built locally on `feat/v3-ai-demo` (29 Nov), not yet merged or deployed.
+  - [x] Risk models compared (LR, Decision Tree, MLP; MLP chosen), risk API and lecturer "Student support" view #120
+  - [x] `test-student` role, demo-student sign-in and MAI600 seed script #143
+  - [x] Student course assistant: API, quote checking and Assistant page #123. Conflicting sources are shown with the PDF's own late-penalty contradiction (p.12 vs p.15)
+  - [ ] Deploy the Qwen3.5-4B model on Modal, set the Modal token in Terraform, then deploy and seed live
 
 **Week 3, due Wed 18 Nov 2026 (GitHub milestone "Deliverable 18 Nov"):**
 
-- [ ] AI Task 1: explore `students_demo.csv` (Amora) · #119 · KAN-82
-- [ ] AI Task 2: at-risk prediction model, API and lecturer view (Amora) · #120 · KAN-83
-- [ ] Quiz builder backend, then hand over to Dipesh and Bishu (Roshan) · #47 · KAN-92
-- [ ] Quiz taking and auto-grading backend, then hand over (Roshan) · #48 · KAN-93
-- [ ] Deploy the coursework API from PR #85 (gradebook, CSV, files, late work: merged, 48 tests pass, not live yet) (Amora) · KAN-72
+- [x] AI Task 1 (v2): explore `students_demo.csv`; closed on 19 Nov. The dataset is committed in `ml/dataset/`; the answers go in the ML evidence (Amora) · #119 · KAN-82
+- [ ] **At-risk prediction (v2, and v3 Feature B):** logistic regression compared with a Decision Tree baseline and an MLP, risk API and lecturer view; ML and API by Wed 25 Nov (Amora) · #120 · KAN-83
+- [ ] **v3 Feature A:** student chatbot grounded in unit documents; provider chosen by 25 Nov, built 29 Nov, demo Wed 2 Dec (Amora) · #123 · KAN-86
+- [ ] **v3 demo:** MAI600 seed data by 25 Nov; demo sign-in built 29 Nov (Amora) · #143 · KAN-117
+- [ ] **Requirements v3 (18 Nov, adds to v2):** plan the ASA Smart LMS brief: student chatbot, risk labels (logistic regression vs a Decision Tree baseline and an MLP), demo sign-in and a five-student MAI600 class. Draft in [ai-features-plan.md](Product%20Build/ai-features-plan.md); version history in [requirements/](requirements/README.md). The `test-student` idea is replaced; v2.1 code archived in `ml/archive/v2.1-student-risk-qwen/`. Checkpoint Wed 25 Nov, final demo Thu 3 Dec (Amora)
+- [x] Quiz builder backend, handed over to Dipesh and Bishu (Roshan, PR #129, merged 16 Nov) · #47 · KAN-92. Frontend (19 Nov): Bishu's design is done; Dipesh hasn't wired it to the API yet, due 25 Nov. KAN-92 and KAN-93 are now assigned to Dipesh
+- [x] Quiz taking and auto-grading backend, handed over (Roshan, PR #130, merged 16 Nov) · #48 · KAN-93
+- [ ] Deploy the coursework and quiz API: PR #85 (gradebook, CSV, files, late work) and PRs #129 and #130 (quizzes) are merged on `dev` and 61 tests pass, but none of it is live yet (Amora) · KAN-72
+- [ ] Bring `dev` into `frontend` (PR `dev` → `frontend`) so Dipesh and Bishu have the quiz API and the new handover (Amora). Checked 17 Nov: it changes nothing under `frontend/`, so it's safe
 
-**Week 4, due Wed 25 Nov:** everything else open on the epics. Dipesh and Bishu build the screens for the gradebook (#49), CSV (#51), files (#37) and quizzes; Roshan builds the remaining backend (pages, rubrics, discussions, inbox, calendar, notifications); Amora builds profile (#32). Chatbot (#123) and recommendations (#124) have no owner yet.
+**Week 4, due Wed 25 Nov:** everything else open on the epics. Dipesh and Bishu build the screens for the gradebook (#49), CSV (#51), files (#37) and quizzes; Roshan builds the remaining backend (pages, rubrics, discussions, inbox, calendar, notifications); Amora builds profile (#32) and the v3 AI work (#120, #123, #143). Study recommendations (#124) are dropped: v3 doesn't include them. Gradebook and CSV (KAN-94, KAN-95) are back to In Progress: no frontend PR yet.
 
 **How work flows now (from 15 Nov):** Roshan builds the APIs and hands each one to Dipesh and Bishu, who design and build the screens together and review each other's PRs. Bishu is no longer frontend lead. Amora builds the AI features and profile, and oversees the project. See [teams.md](Teams%20and%20Roles/teams.md). Jira now mirrors the GitHub epics (KAN-76 to KAN-81). The full list is in [Product Build/tasks.md](Product%20Build/tasks.md).
 
@@ -22,7 +37,7 @@ Week 1 (sign-in, roles and dashboard, KAN-54) is done; its items are below.
 
 | Piece | Status (10 Nov 2026) |
 | --- | --- |
-| Backend API | Live at `https://p4r5x8qd32.execute-api.ap-southeast-2.amazonaws.com/`. Roshan's coursework API (PR #85) isn't deployed yet |
+| Backend API | Live at `https://p4r5x8qd32.execute-api.ap-southeast-2.amazonaws.com/`, but still the 3 Nov image: none of the coursework, quiz, rubric, page or communication APIs are deployed yet (checked 28 Nov, KAN-72) |
 | Website S3 bucket | Created |
 | Domain | `https://perceptionlms.com` is live; `www` redirects to it |
 | React app | Published to `https://perceptionlms.com` from `main`, and works with a real Google account against the live API |
@@ -53,7 +68,7 @@ The app is in [frontend/](../frontend), and its [README](../frontend/README.md) 
   - [x] Works at phone width (Amora)
   - [ ] Final colours, type and page design (Bishu)
   - [ ] Design feedback from Apeksha applied (KAN-66, due Thu 5 Nov) (Bishu)
-- [ ] **New screens** (Dipesh and Bishu design and build together); start with [frontend/handover.md](../frontend/handover.md). #44 grading view is done (PR #97); next up: gradebook #49 and CSV #51
+- [ ] **New screens** (Dipesh and Bishu design and build together); start with [frontend/handover.md](../frontend/handover.md). #44 grading view is done (PR #97); next up, all due Wed 25 Nov: gradebook #49, CSV #51, quiz builder #47, quiz taking #48 and files #37. The quiz API is ready (PRs #129, #130), with a clickable mock-up in `UI-UX-Design/Quizzes-Gradebook/index.html`
   - [ ] Build new screens on `frontend/`, following the rules in its README
   - [ ] Reuse anything useful from the earlier draft, in git at commit `ee7c2f8`
   - [ ] Ask Amora or Roshan for an endpoint when a screen needs data the API doesn't offer
@@ -95,6 +110,8 @@ Hosting is an S3 website behind Cloudflare, with no CloudFront. Amora runs the A
 - [x] Hosting decided, and the website bucket added to Terraform (PR #60)
 - [x] Docs organised into `Product Build/`, `Product Management/` and `Teams and Roles/`
 - [x] Coursework backend: files, late and missing work, resubmissions and extensions, gradebook and CSV export, scheduled announcements, with 48 tests passing (Roshan, PR #85). Merged into `frontend`; not deployed yet
+- [x] Quiz builder and quiz taking backend, with auto-marking and scores feeding the gradebook; 61 tests pass (Roshan, PRs #129 and #130, 16 Nov). On `dev`; not on `frontend` or deployed yet
+- [x] WCAG 2.2 accessibility audit (Yogesh, PR #131) and DPIA link fix (PR #132), 16 Nov
 - [x] PR #25 reverted by PR #59. To bring that code back, revert PR #59: merging `frontend-login-dashboard` again won't restore it
 
 ## Rules for everyone
