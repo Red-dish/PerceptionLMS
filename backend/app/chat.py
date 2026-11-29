@@ -27,7 +27,8 @@ from pypdf import PdfReader
 from app import db
 from app.config import get_settings
 
-CHUNK_CHARS = 1_500
+# Whole PDF pages where possible, so a page keeps its heading (for example "Assessment Number 3").
+CHUNK_CHARS = 4_000
 TOP_CHUNKS = 6
 CANVAS_NOTE = "Please check the current official Canvas page for this unit."
 CANNOT_CONFIRM = "I cannot confirm that from the MAI600 unit documents. Please ask your lecturer or check the official Canvas page."
@@ -39,6 +40,7 @@ STOPWORDS = frozenset(
 SYSTEM_PROMPT = f"""You are the course assistant for the unit {{course}}. You answer students' questions
 using ONLY the numbered excerpts from the unit documents below. Rules:
 - Use only facts stated in the excerpts. Never use general knowledge. Never guess or invent dates.
+- "A1", "A2", "A3" and "A4" mean Assessment 1 to 4 (written "Assessment Number 3" or "Assessment 3" in the documents).
 - Every answer must cite at least one excerpt: give its document name, page, and a short quote
   copied word for word from that excerpt (at most 25 words).
 - If two excerpts give different dates or details for the same thing, set "conflict" to true,

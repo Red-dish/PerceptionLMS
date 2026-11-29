@@ -1,4 +1,4 @@
-"""MAI600 course assistant model: stock Qwen/Qwen3.5-4B on one Modal L4 GPU.
+"""MAI600 course assistant model: stock Qwen/Qwen3.5-4B on one Modal GPU (L4, else A10 or L40S).
 
 The LMS API (AWS Lambda) builds the prompt from approved unit documents and POSTs it here.
 This service only generates text; it never sees student records.
@@ -42,7 +42,8 @@ def download():
 
 @app.cls(
     image=serve_image,
-    gpu="L4",
+    # L4 first (cheapest, ~$0.80/h); if Modal has none free, fall back to A10 (~$1.10/h) then L40S.
+    gpu=["L4", "A10", "L40S"],
     volumes={"/models": weights},
     scaledown_window=SCALEDOWN_SECONDS,
     min_containers=0,

@@ -1,0 +1,90 @@
+{
+  "run_at": "2026-11-29T10:14:51.636351+00:00",
+  "model": "Qwen/Qwen3.5-4B on Modal (L4)",
+  "results": [
+    {
+      "kind": "in notes",
+      "question": "What is MAI600 about?",
+      "status": 200,
+      "seconds": 4.0,
+      "response": {
+        "answer": "MAI600 is a unit on Advanced Machine and Deep Learning Applications that explores cutting-edge techniques for domains like computer vision and natural language processing. It covers topics including neural networks, generative models, and reinforcement learning through group projects and case studies.",
+        "sources": [
+          {
+            "document": "MAI600_knowledge.pdf",
+            "page": 3,
+            "quote": "This unit on Advanced Machine and Deep Learning Applications provides students with a comprehensive exploration of cutting-edge techniques and methodologies that are driving innovation across various domains."
+          }
+        ],
+        "conflict": false,
+        "can_confirm": true
+      }
+    },
+    {
+      "kind": "in notes",
+      "question": "What is required for A3?",
+      "status": 200,
+      "seconds": 5.4,
+      "response": {
+        "answer": "A3 requires groups of 3 to design, implement, and critically evaluate a deep-learning solution for a real-world problem. Students must submit a 3,000-word report (\u00b110%) structured with specific sections, along with code/notebooks. Each student also submits an individual 800-word (\u00b110%) critical reflection on their contribution and teamwork. At least 10 academic references are required, with 60% sourced through ASA ProQuest.",
+        "sources": [
+          {
+            "document": "MAI600_knowledge.pdf",
+            "page": 20,
+            "quote": "Groups of 3 design, implement and critically evaluate a deep-learning solution for a real-world problem. The group submits a professional report. Each student separately submits an individual 4R/5R critical reflection on their own contribution, learning and teamwork."
+          }
+        ],
+        "conflict": false,
+        "can_confirm": true
+      }
+    },
+    {
+      "kind": "in notes",
+      "question": "When is A3 due?",
+      "status": 200,
+      "seconds": 3.1,
+      "response": {
+        "answer": "A3 is due on Week 6, Thursday at 11:59pm.",
+        "sources": [
+          {
+            "document": "MAI600_knowledge.pdf",
+            "page": 7,
+            "quote": "Week 6, Thursday 11:59pm"
+          }
+        ],
+        "conflict": false,
+        "can_confirm": true
+      }
+    },
+    {
+      "kind": "in notes",
+      "question": "What is the late submission penalty?",
+      "status": 200,
+      "seconds": 4.3,
+      "response": {
+        "answer": "The late submission penalty is a reduction of the mark by 5% per day (or part thereof) of the total marks available for the assessment item. Assignments submitted later than one week after the due date will not be accepted unless special consideration is approved.",
+        "sources": [
+          {
+            "document": "MAI600_knowledge.pdf",
+            "page": 15,
+            "quote": "Any Late submission will be subject to a reduction of the mark allocated for the assessment item by 5% per day (or part thereof) of the total marks available for the assessment item."
+          }
+        ],
+        "conflict": false,
+        "can_confirm": true
+      }
+    },
+    {
+      "kind": "not in notes",
+      "question": "What room is the MAI600 class in?",
+      "status": 200,
+      "seconds": 2.7,
+      "response": {
+        "answer": "I cannot confirm that from the MAI600 unit documents. Please ask your lecturer or check the official Canvas page.",
+        "sources": [],
+        "conflict": false,
+        "can_confirm": false
+      }
+    }
+  ]
+}
