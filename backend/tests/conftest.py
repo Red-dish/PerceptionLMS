@@ -74,9 +74,9 @@ def school(client):
 
     return SimpleNamespace(
         admin=admin,
-        lecturer=sign_in(client, lecturer["email"]),
-        student=sign_in(client, student["email"]),
-        outsider=sign_in(client, outsider["email"]),
+        lecturer=sign_in(client, lecturer["email"], lecturer["name"]),
+        student=sign_in(client, student["email"], student["name"]),
+        outsider=sign_in(client, outsider["email"], outsider["name"]),
         course_id=course["id"],
         student_id=student["id"],
     )

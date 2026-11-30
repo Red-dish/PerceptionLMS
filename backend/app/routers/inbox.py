@@ -27,7 +27,9 @@ class ReadConversation(BaseModel):
 
 
 def enrolled(course_id, user_id):
-    return db.get(db.course_key(course_id)) and db.get(db.member_key(course_id, user_id))
+    course = db.get(db.course_key(course_id))
+    member = db.get(db.member_key(course_id, user_id)) if course else None
+    return member if member and (member["role"] != "student" or course.get("published", True)) else None
 
 
 def require_enrolment(course_id, user_id):

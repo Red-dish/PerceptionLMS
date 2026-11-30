@@ -30,7 +30,7 @@ def google_token(email, name="Test User", *, audience=CLIENT_ID, verified=True, 
     return jwt.encode(claims, GOOGLE_KEY, algorithm="RS256")
 
 
-def sign_in(client, email):
-    response = client.post("/auth/google", json={"credential": google_token(email)})
+def sign_in(client, email, name="Test User"):
+    response = client.post("/auth/google", json={"credential": google_token(email, name)})
     assert response.status_code == 200, response.text
     return {"Authorization": f"Bearer {response.json()['access_token']}"}

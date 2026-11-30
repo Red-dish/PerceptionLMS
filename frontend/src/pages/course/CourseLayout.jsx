@@ -1,19 +1,17 @@
+import { studentSections } from './CourseSettings';
 import { Link, NavLink, Outlet, useParams } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { ErrorNote, Loading } from '../../components/ui';
 import { api } from '../../lib/api';
 import { useLoad } from '../../lib/useLoad';
 
-function tabs(myRole) {
+function tabs(myRole, course) {
   return [
     ['', 'Home'],
-    ['modules', 'Modules'],
-    ['pages', 'Pages'],
-    ['files', 'Files'],
-    ['discussions', 'Discussions'],
-    ['assignments', 'Assignments'],
-    ['assistant', 'Assistant'],
-    ...(myRole !== 'student' ? [['gradebook', 'Gradebook'], ['rubrics', 'Rubrics'], ['support', 'Student support']] : []),
+    ...studentSections.filter(([path]) => myRole === 'student'
+      ? !course.hidden_sections?.includes(path)
+      : path !== 'grades'),
+    ...(myRole !== 'student' ? [['settings', 'Settings'], ['gradebook', 'Gradebook'], ['late-missing', 'Late and missing'], ['rubrics', 'Rubrics'], ['support', 'Student support']] : []),
     // The API only lets admins read a course's member list.
     ...(myRole === 'admin' ? [['people', 'People']] : []),
   ];
@@ -48,7 +46,7 @@ export default function CourseLayout() {
 
       <div className="flex flex-col md:flex-row gap-4 md:gap-8">
         <nav aria-label="Course" className="flex md:flex-col gap-1 overflow-x-auto md:w-44 shrink-0">
-          {tabs(myRole).map(([path, label]) => (
+          {tabs(myRole, course).map(([path, label]) => (
             <NavLink
               key={label}
               to={path ? `${base}/${path}` : base}
