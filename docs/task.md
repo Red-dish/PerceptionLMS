@@ -6,16 +6,19 @@ The to-do list for the whole technical team: Amora, Roshan, Dipesh and Bishu. Ti
 
 Deliverables are due **every Wednesday**. Progress reports are due from everyone every other Thursday: **19 Nov**, 3 Dec, 17 Dec. **The final demo is Wed 2 Dec** (moved from Thu 3 Dec).
 
-**Status 28 Nov 2026 (final demo Thu 3 Dec):**
-- [x] **Backend for Epics 2–5 merged on `dev`:** pages #36, files from pages #37, rubrics #45 (Roshan); discussions, inbox, calendar and notifications #55–#58 (Dipesh). Works locally; 85 tests pass once the `assignments.py` merge fix lands (PR #165, Amora; Roshan to review).
+**Status 30 Nov 2026 (final demo Wed 2 Dec):**
+- [x] **Backend for Epics 2–5 merged on `dev`:** pages #36, files from pages #37, rubrics #45 (Roshan); discussions, inbox, calendar and notifications #55–#58 (Dipesh). The `assignments.py` merge fix (PR #165) was merged 28 Nov. Live since 30 Nov.
 - [x] **Screens merged:** quizzes #47/#48, the redesign (KAN-65), attempt history #42, gradebook #49 and CSV export #51.
-- [ ] **Frontend quality check (Bishu):** the redesign, quizzes, gradebook, CSV and attempt history, against the local API. Then tick the GitHub checklists and move the KAN tickets from In Review to Done.
-- [ ] **Deploy (Amora) · KAN-72:** `dev` → `main`, the API, then the website. The live API is from 3 Nov and the website from 9 Nov, so none of the above is live yet.
-- [ ] **AI for the demo (Amora), demo now Wed 2 Dec:** built locally on `feat/v3-ai-demo` (29 Nov), not yet merged or deployed.
+- [x] **GitHub checklists ticked (30 Nov)** on #36, #37, #45, #47–#49, #51 and #55–#58 to match the merged PRs.
+- [ ] **Frontend quality check (Bishu):** the redesign, quizzes, gradebook, CSV and attempt history, on the live site. Then close #47 and #49 and move the KAN tickets from In Review to Done.
+- [ ] **Screens still to build for Epics 2–5 (Dipesh and Bishu):** Pages #36; Files page, folder choice and file links #37; rubric builder, rubric marking and the student's rubric #45; lecturer short-answer marking #48; the CSV check in Excel and Google Sheets #51; discussions #55; inbox #56; calendar week view, course colours and events #57; notifications #58.
+- [x] **Deploy (Amora) · KAN-72:** `dev` → `main` (PRs #168, #171, #173), then the API and the website, 30 Nov. Everything above is live.
+- [ ] **AI for the demo (Amora), Wed 2 Dec:** merged (PRs #167–#173), deployed and seeded live on 30 Nov. Left: rehearse, run the demo, then turn demo mode off and close the issues.
   - [x] Risk models compared (LR, Decision Tree, MLP; MLP chosen), risk API and lecturer "Student support" view #120
   - [x] `test-student` role, demo-student sign-in and MAI600 seed script #143
   - [x] Student course assistant: API, quote checking and Assistant page #123. Conflicting sources are shown with the PDF's own late-penalty contradiction (p.12 vs p.15)
-  - [ ] Deploy the Qwen3.5-4B model on Modal, set the Modal token in Terraform, then deploy and seed live
+  - [x] Qwen3.5-4B deployed on Modal; Modal token set in Terraform; API deployed; MAI600 seeded live (lecturer `tipipuki@gmail.com`). The live chatbot evaluation passes
+  - [ ] Rehearse both demos on https://perceptionlms.com. Warm Modal first (`ml/README.md` step 8). Teammates practise as Mia or Sofia, not Emma (30 questions per account per day)
 
 **Week 3, due Wed 18 Nov 2026 (GitHub milestone "Deliverable 18 Nov"):**
 
@@ -37,10 +40,10 @@ Week 1 (sign-in, roles and dashboard, KAN-54) is done; its items are below.
 
 | Piece | Status (10 Nov 2026) |
 | --- | --- |
-| Backend API | Live at `https://p4r5x8qd32.execute-api.ap-southeast-2.amazonaws.com/`, but still the 3 Nov image: none of the coursework, quiz, rubric, page or communication APIs are deployed yet (checked 28 Nov, KAN-72) |
+| Backend API | Live at `https://p4r5x8qd32.execute-api.ap-southeast-2.amazonaws.com/`, deployed 30 Nov: 74 routes, including coursework, quizzes, rubrics, pages, communication and the v3 AI routes (KAN-72) |
 | Website S3 bucket | Created |
 | Domain | `https://perceptionlms.com` is live; `www` redirects to it |
-| React app | Published to `https://perceptionlms.com` from `main`, and works with a real Google account against the live API |
+| React app | Published to `https://perceptionlms.com` from `main` (republished 30 Nov, with the AI pages), and works with a real Google account against the live API |
 
 Amora built everything in the app so far, apart from Roshan's coursework backend (PR #85). See "Who has built what so far" in [teams.md](Teams%20and%20Roles/teams.md).
 

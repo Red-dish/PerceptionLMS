@@ -2,3 +2,5 @@
 /docs/Tracking
 ml/knowledge
 .claude
+# Python bytecode
+__pycache__/
