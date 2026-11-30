@@ -10,12 +10,13 @@ def course_role(course_id: str, user: dict) -> str:
 
     People who are not enrolled get 404, so they cannot tell which courses exist.
     """
-    if db.get(db.course_key(course_id)) is None:
+    course = db.get(db.course_key(course_id))
+    if course is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Course not found")
     if user["role"] == "admin":
         return "admin"
     member = db.get(db.member_key(course_id, user["id"]))
-    if member is None:
+    if member is None or (member["role"] == "student" and not course.get("published", True)):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Course not found")
     return member["role"]
 
@@ -40,6 +41,6 @@ def my_courses(user: dict) -> list[dict]:
     courses = []
     for membership in db.query(f"USER#{user['id']}", "COURSE#", by_gsi1=True):
         course = db.get(db.course_key(membership["course_id"]))
-        if course:
+        if course and (membership["role"] != "student" or course.get("published", True)):
             courses.append({**db.strip_keys(course), "my_role": membership["role"]})
     return courses

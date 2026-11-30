@@ -1,3 +1,4 @@
+from botocore.exceptions import ClientError
 from fastapi import APIRouter, HTTPException, status
 from pydantic import ValidationError
 
@@ -30,6 +31,15 @@ def sign_in_with_google(body: GoogleLogin):
     except ValidationError:
         avatar = None
     defaults = {"google_name": google_name, "google_avatar_url": avatar}
+    if google_name and not user.get("profile_custom_name") and not user.get("google_name_initialized"):
+        try:
+            user = db.update_profile_fields(
+                user["id"], {**defaults, "name": google_name, "google_name_initialized": True}, initialize_name=True
+            )
+        except ClientError as error:
+            if error.response["Error"]["Code"] != "ConditionalCheckFailedException":
+                raise
+            user = db.get_user(user["id"])
     if any(user.get(key) != value for key, value in defaults.items()):
         user = db.update_profile_fields(user["id"], defaults)
     return {"access_token": issue_token(user), "user": user}

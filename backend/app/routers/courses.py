@@ -1,11 +1,14 @@
+from botocore.exceptions import ClientError
 from fastapi import APIRouter, HTTPException, Response, status
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-from app import db, storage
+from app import coursework as cw, db, storage
 from app.routers.pages import unlink_files
 from app.access import course_role, my_courses, require_teacher
 from app.auth import CurrentUser
 from app.models import (
+    Course,
+    CourseCreate,
     CourseDetail,
     CourseFile,
     DownloadLink,
@@ -54,7 +57,7 @@ def get_course(course_id: str, user: CurrentUser):
     course = db.get(db.course_key(course_id))
     items = db.query(f"COURSE#{course_id}")
     modules = {
-        item["id"]: {**item, "materials": [], "pages": [], "linked_files": []} for item in items if item["SK"].startswith("MODULE#")
+        item["id"]: {**item, "materials": [], "pages": [], "linked_files": [], "assignments": []} for item in items if item["SK"].startswith("MODULE#")
     }
     for item in items:
         if item["SK"].startswith("MATERIAL#") and item["module_id"] in modules:
@@ -63,6 +66,11 @@ def get_course(course_id: str, user: CurrentUser):
         elif item["SK"].startswith("PAGE#") and item.get("module_id") in modules:
             if role != "student" or item["published"]:
                 modules[item["module_id"]]["pages"].append(item)
+    moment = cw.now()
+    for item in items:
+        if item["SK"].startswith("ASSIGNMENT#") and item.get("module_id") in modules:
+            if role != "student" or cw.is_visible_to_students(item, moment):
+                modules[item["module_id"]]["assignments"].append(item)
     materials = {
         item["id"]: item for item in items
         if item["SK"].startswith("MATERIAL#") and item["module_id"] in modules
@@ -81,7 +89,32 @@ def get_course(course_id: str, user: CurrentUser):
         module["materials"] = _ordered(module["materials"])
         module["pages"] = _ordered(module["pages"])
         module["linked_files"] = _ordered(module["linked_files"])
+        module["assignments"] = _ordered(module["assignments"])
+        if role == "student":
+            visible_items = _module_item_ids(module)
+            module["item_order"] = [key for key in module.get("item_order", []) if key in visible_items]
     return {"course": course, "my_role": role, "modules": _ordered(visible)}
+
+
+@router.put("/{course_id}/settings", response_model=Course)
+def update_course_settings(course_id: str, body: CourseCreate, user: CurrentUser):
+    require_teacher(course_id, user)
+    changes = body.model_dump(mode="json")
+    for field in ("code", "title", "term"):
+        changes[field] = changes[field].strip()
+        if not changes[field]:
+            raise HTTPException(422, f"Enter the course {field}")
+    changes["code"] = changes["code"].upper()
+    if any(item["code"] == changes["code"] and item["id"] != course_id for item in db.query(db.ORG, "COURSE#")):
+        raise HTTPException(409, "That course code is already in use")
+    if changes["home_view"] == "page":
+        page_id = changes["home_page_id"]
+        if not page_id or not db.get(db.page_key(course_id, page_id)):
+            raise HTTPException(422, "Choose a page from this course")
+    else:
+        changes["home_page_id"] = None
+    course = db.strip_keys(db.get(db.course_key(course_id)))
+    return db.put(db.course_key(course_id), {**course, **changes})
 
 
 @router.get("/{course_id}/files", response_model=list[CourseFile])
@@ -145,6 +178,24 @@ def create_module(course_id: str, body: ModuleCreate, user: CurrentUser):
     return db.put(db.module_key(course_id, module_id), module)
 
 
+def _atomic_module_update(course_id: str, module_id: str, changes: dict) -> dict:
+    pk, sk = db.module_key(course_id, module_id)
+    try:
+        result = db.table().update_item(
+            Key={"PK": pk, "SK": sk},
+            ConditionExpression="attribute_exists(PK)",
+            UpdateExpression="SET " + ", ".join(f"#{name} = :{name}" for name in changes),
+            ExpressionAttributeNames={f"#{name}": name for name in changes},
+            ExpressionAttributeValues={f":{name}": value for name, value in changes.items()},
+            ReturnValues="ALL_NEW",
+        )
+    except ClientError as error:
+        if error.response["Error"]["Code"] == "ConditionalCheckFailedException":
+            raise HTTPException(404, "Module not found") from error
+        raise
+    return db.strip_keys(result["Attributes"])
+
+
 @router.put("/{course_id}/modules/order", response_model=list[Module])
 def reorder_modules(course_id: str, body: ModuleOrder, user: CurrentUser):
     """Set the order modules are shown in, for example after dragging them."""
@@ -154,17 +205,40 @@ def reorder_modules(course_id: str, body: ModuleOrder, user: CurrentUser):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "List every module in the course exactly once")
     ordered = []
     for position, module_id in enumerate(body.module_ids):
-        module = {**modules[module_id], "position": position}
-        ordered.append(db.put(db.module_key(course_id, module_id), module))
+        ordered.append(_atomic_module_update(course_id, module_id, {"position": position}))
     return ordered
+
+
+def _module_item_ids(module: dict) -> set[str]:
+    return {
+        f"{kind}:{item['id']}"
+        for kind, field in (("file", "materials"), ("link", "linked_files"), ("page", "pages"), ("work", "assignments"))
+        for item in module[field]
+    }
+
+
+class ModuleItemOrder(BaseModel):
+    item_ids: list[str] = Field(max_length=5000)
+
+
+@router.put("/{course_id}/modules/{module_id}/items/order", status_code=204)
+def reorder_module_items(course_id: str, module_id: str, body: ModuleItemOrder, user: CurrentUser):
+    require_teacher(course_id, user)
+    course = get_course(course_id, user)
+    module = next((item for item in course["modules"] if item["id"] == module_id), None)
+    if module is None:
+        raise HTTPException(404, "Module not found")
+    expected = _module_item_ids(module)
+    if len(body.item_ids) != len(expected) or set(body.item_ids) != expected:
+        raise HTTPException(422, "List every module item exactly once")
+    _atomic_module_update(course_id, module_id, {"item_order": body.item_ids})
 
 
 @router.patch("/{course_id}/modules/{module_id}", response_model=Module)
 def update_module(course_id: str, module_id: str, body: ModuleUpdate, user: CurrentUser):
     require_teacher(course_id, user)
-    module = _module_or_404(course_id, module_id)
-    module.update(body.model_dump(exclude_none=True))
-    return db.put(db.module_key(course_id, module_id), module)
+    changes = body.model_dump(exclude_none=True)
+    return _atomic_module_update(course_id, module_id, changes) if changes else _module_or_404(course_id, module_id)
 
 
 @router.delete("/{course_id}/modules/{module_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -183,6 +257,19 @@ def delete_module(course_id: str, module_id: str, user: CurrentUser):
         if page.get("module_id") == module_id:
             moved = {**db.strip_keys(page), "module_id": None, "published": False, "updated_at": db.now_iso()}
             db.put(db.page_key(course_id, page["id"]), moved)
+    for assignment in cw.course_assignments(course_id):
+        if assignment.get("module_id") == module_id:
+            pk, sk = db.assignment_key(course_id, assignment["id"])
+            try:
+                db.table().update_item(
+                    Key={"PK": pk, "SK": sk},
+                    ConditionExpression="module_id = :module",
+                    UpdateExpression="REMOVE module_id",
+                    ExpressionAttributeValues={":module": module_id},
+                )
+            except ClientError as error:
+                if error.response["Error"]["Code"] != "ConditionalCheckFailedException":
+                    raise
     for link in db.query(f"COURSE#{course_id}", f"MODULE_FILE#{module_id}#"):
         db.delete((link["PK"], link["SK"]))
     db.delete(db.module_key(course_id, module_id))

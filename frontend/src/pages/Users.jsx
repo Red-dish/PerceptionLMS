@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import CsvImport from '../components/CsvImport';
 import { Plus } from 'lucide-react';
-import { ErrorNote, Loading, Modal, PageHeader } from '../components/ui';
+import { Empty, ErrorNote, Loading, Modal, PageHeader } from '../components/ui';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { roleLabels } from '../lib/format';
@@ -61,9 +62,12 @@ function AddUser({ open, onClose, onAdded }) {
 
 export default function Users() {
   const { user: me } = useAuth();
+  const [search, setSearch] = useState('');
   const [adding, setAdding] = useState(false);
   const [saveError, setSaveError] = useState(null);
   const { data: users, error, loading, reload } = useLoad(() => api.get('/admin/users'), []);
+
+  const matchingUsers = users?.filter((user) => `${user.name} ${user.email}`.toLowerCase().includes(search.trim().toLowerCase()));
 
   const update = async (user, changes) => {
     setSaveError(null);
@@ -88,9 +92,14 @@ export default function Users() {
       <ErrorNote error={error} onRetry={reload} />
       <div className="mb-3"><ErrorNote error={saveError} /></div>
 
-      {users && (
+      <div className="mb-4 space-y-3">
+        <label className="block">Search by name or email<input type="search" className="input max-w-sm" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
+        <CsvImport path="/admin/users/import" headers="email,name,role" onImported={reload} />
+      </div>
+      {matchingUsers?.length === 0 && <Empty>No users match this search.</Empty>}
+      {!!matchingUsers?.length && (
         <ul className="card divide-y divide-slate-100">
-          {users.map((user) => (
+          {matchingUsers.map((user) => (
             <li key={user.id} className="p-4 flex flex-wrap items-center gap-3">
               <div className="flex-1 min-w-[200px]">
                 <div className="font-medium">

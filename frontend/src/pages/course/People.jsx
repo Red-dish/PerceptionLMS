@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { Empty, ErrorNote, Loading, PageHeader } from '../../components/ui';
+import CsvImport from '../../components/CsvImport';
 import { api } from '../../lib/api';
 import { roleLabels } from '../../lib/format';
 import { useLoad } from '../../lib/useLoad';
@@ -73,6 +74,7 @@ export default function People() {
             <button className="btn-primary" disabled={saving}>Enrol</button>
           </form>
           <ErrorNote error={saveError} />
+          <CsvImport path={`${path}/import`} headers="email,role" onImported={reload} />
 
           {data.members.length === 0 && <Empty>Nobody is enrolled yet.</Empty>}
           {data.members.length > 0 && (

@@ -1,3 +1,4 @@
+import { useOutletContext } from 'react-router-dom';
 import { useState } from 'react';
 import { ErrorNote } from '../../components/ui';
 import { api } from '../../lib/api';
@@ -21,7 +22,9 @@ const toggles = [
 ];
 
 export default function QuizSettings({ assignmentsPath, quiz, onSaved }) {
+  const { modules } = useOutletContext();
   const [form, setForm] = useState(() => ({
+    module_id: quiz?.module_id ?? '',
     title: quiz?.title ?? '',
     instructions: quiz?.instructions ?? '',
     weight: quiz?.weight ?? 0,
@@ -54,6 +57,7 @@ export default function QuizSettings({ assignmentsPath, quiz, onSaved }) {
       const body = {
         ...form,
         title,
+        module_id: form.module_id || null,
         ...Object.fromEntries(numbers.map(({ name }) => [name, form[name] === '' ? null : Number(form[name])])),
         ...Object.fromEntries(dates.map(({ name }) => [name, form[name] ? fromLocalInput(form[name]) : null])),
       };
@@ -73,6 +77,9 @@ export default function QuizSettings({ assignmentsPath, quiz, onSaved }) {
     <form onSubmit={submit}>
       <fieldset className="space-y-4 min-w-0" disabled={busy}>
         <legend className="font-semibold mb-4">{quiz ? 'Quiz settings' : 'Quiz details'}</legend>
+        <label className="block">Module<select className="input" value={form.module_id} onChange={(event) => update('module_id', event.target.value)}>
+          <option value="">No module</option>{(modules ?? []).map((module) => <option key={module.id} value={module.id}>{module.title}</option>)}
+        </select></label>
         <label className="block">
           <span className="label">Title</span>
           <input className="input border-slate-500" required maxLength={200} value={form.title} onChange={(event) => update('title', event.target.value)} />
