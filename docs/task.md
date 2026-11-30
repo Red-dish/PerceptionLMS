@@ -9,7 +9,9 @@ Deliverables are due **every Wednesday**. Progress reports are due from everyone
 **Status 30 Nov 2026 (final demo Wed 2 Dec):**
 - [x] **Backend for Epics 2–5 merged on `dev`:** pages #36, files from pages #37, rubrics #45 (Roshan); discussions, inbox, calendar and notifications #55–#58 (Dipesh). The `assignments.py` merge fix (PR #165) was merged 28 Nov. Live since 30 Nov.
 - [x] **Screens merged:** quizzes #47/#48, the redesign (KAN-65), attempt history #42, gradebook #49 and CSV export #51.
-- [ ] **Frontend quality check (Bishu):** the redesign, quizzes, gradebook, CSV and attempt history, against the local API. Then tick the GitHub checklists and move the KAN tickets from In Review to Done.
+- [x] **GitHub checklists ticked (30 Nov)** on #36, #37, #45, #47–#49, #51 and #55–#58 to match the merged PRs.
+- [ ] **Frontend quality check (Bishu):** the redesign, quizzes, gradebook, CSV and attempt history, on the live site. Then close #47 and #49 and move the KAN tickets from In Review to Done.
+- [ ] **Screens still to build for Epics 2–5 (Dipesh and Bishu):** Pages #36; Files page, folder choice and file links #37; rubric builder, rubric marking and the student's rubric #45; lecturer short-answer marking #48; the CSV check in Excel and Google Sheets #51; discussions #55; inbox #56; calendar week view, course colours and events #57; notifications #58.
 - [x] **Deploy (Amora) · KAN-72:** `dev` → `main` (PRs #168, #171, #173), then the API and the website, 30 Nov. Everything above is live.
 - [ ] **AI for the demo (Amora), Wed 2 Dec:** merged (PRs #167–#173), deployed and seeded live on 30 Nov. Left: rehearse, run the demo, then turn demo mode off and close the issues.
   - [x] Risk models compared (LR, Decision Tree, MLP; MLP chosen), risk API and lecturer "Student support" view #120
