@@ -30,7 +30,7 @@ Open http://localhost:5173. The port must stay 5173, because Google sign-in and 
 
 **Demo students (v3):** while the backend has `DEMO_MODE` on, the sign-in page also lists fictional **test students**, such as Emma Park. Clicking one signs in without a password. Inside a course they act as ordinary students. `lib/auth.jsx` maps the `test-student` role to `student` for the rest of the app and keeps the real one as `user.accountRole`. Seed them with `backend/scripts/seed_mai600.py`; see [ml/README.md](../ml/README.md).
 
-**Working on the API too?** Run the backend locally ([backend/README.md](../backend/README.md)) and set `VITE_API_URL=http://localhost:8000` in `.env.local`. Restart `npm run dev` after changing `.env.local`.
+**Working on the API too?** Run the backend locally ([backend/README.md](../backend/README.md)) and set `VITE_API_URL=http://localhost:8000` in `.env.local`. Restart `npm run dev` after changing `.env.local`. Publishing doesn't need it changed back if you keep a `.env.production.local`; see [Publishing](#publishing).
 
 ## Rules
 
@@ -114,4 +114,21 @@ npm run build
 aws s3 sync dist s3://perceptionlms.com --delete
 ```
 
-The build reads `VITE_API_URL` and `VITE_GOOGLE_CLIENT_ID` from `.env.local` and puts them in the site, so check them first.
+The build copies `VITE_API_URL` and `VITE_GOOGLE_CLIENT_ID` into the site. It reads them from the settings files below; when both files set a value, the later file wins:
+
+| File | Read by | `VITE_API_URL` |
+| --- | --- | --- |
+| `.env.local` | `npm run dev` and `npm run build` | `http://localhost:8000` when you run the backend locally |
+| `.env.production.local` | `npm run build` only | The live API, `https://p4r5x8qd32.execute-api.ap-southeast-2.amazonaws.com` |
+
+So whoever publishes should keep a `.env.production.local` with the live API and the Google client ID. Then `.env.local` can stay pointed at the local backend, and no setting needs changing before a publish. Both files are git-ignored (`.env.*.local`). Without `.env.production.local`, the build uses `.env.local`, so check it points at the live API first.
+
+Before uploading, check that the build uses the live API: the first command should find `p4r5x8qd32`, and the second should find nothing.
+
+```powershell
+Select-String -Path dist\assets\*.js -Pattern "p4r5x8qd32" -List
+```
+
+```powershell
+Select-String -Path dist\assets\*.js -Pattern "localhost:8000" -List
+```
