@@ -84,18 +84,24 @@ class UserUpdate(BaseModel):
 
 
 # Courses and enrolments
-class Course(BaseModel):
-    id: str
-    code: str
-    title: str
-    term: str
-    created_at: datetime
+CourseSection = Literal["modules", "pages", "files", "discussions", "assignments", "assistant", "syllabus", "quizzes", "grades", "announcements"]
 
 
 class CourseCreate(BaseModel):
     code: str = Field(min_length=1, max_length=20)
     title: Title
     term: str = Field(min_length=1, max_length=50)
+    description: str = Field(default="", max_length=10_000)
+    published: bool = True
+    syllabus: str = Field(default="", max_length=20_000)
+    home_view: Literal["overview", "modules", "page"] = "overview"
+    home_page_id: str | None = None
+    hidden_sections: set[CourseSection] = Field(default_factory=set)
+
+
+class Course(CourseCreate):
+    id: str
+    created_at: datetime
 
 
 class MyCourse(Course):
@@ -205,6 +211,13 @@ class PageUpdate(BaseModel):
     )
 
 
+class ModuleAssignment(BaseModel):
+    id: str
+    title: str
+    kind: Literal["assignment", "quiz"] = "assignment"
+    published: bool = True
+
+
 class Module(BaseModel):
     id: str
     title: str
@@ -214,6 +227,8 @@ class Module(BaseModel):
     materials: list[Material] = []
     pages: list[PageSummary] = []
     linked_files: list[Material] = []
+    assignments: list[ModuleAssignment] = []
+    item_order: list[str] = []
 
 
 class ModuleCreate(BaseModel):
@@ -812,7 +827,15 @@ class AnnouncementUpdate(BaseModel):
     publish_at: AwareDatetime | None = None
 
 
+class GradingQueueItem(BaseModel):
+    course_id: str
+    id: str
+    title: str
+    pending: int
+
+
 class Dashboard(BaseModel):
     courses: list[MyCourse]
     upcoming: list[Assignment]
     announcements: list[Announcement]
+    grading_queue: list[GradingQueueItem] = Field(default_factory=list)

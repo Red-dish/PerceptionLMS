@@ -18,21 +18,22 @@ export function submissionBadge(assignment) {
   return { text: 'To do', tone: 'bg-slate-200 text-slate-700' };
 }
 
-export default function Assignments() {
-  const { course, myRole, canEdit } = useOutletContext();
+export default function Assignments({ quizzesOnly = false }) {
+  const { course, modules, myRole, canEdit } = useOutletContext();
   const [creating, setCreating] = useState(false);
   const path = `/courses/${course.id}/assignments`;
   const { data: assignments, error, loading, reload } = useLoad(() => api.get(path), [path]);
 
+  const visible = quizzesOnly ? assignments?.filter((assignment) => assignment.kind === 'quiz') : assignments;
   return (
     <div>
-      <PageHeader title="Assignments">
+      <PageHeader title={quizzesOnly ? "Quizzes" : "Assignments"}>
         {canEdit && (
           <>
-            <button type="button" className="btn-primary" onClick={() => setCreating(true)}>
+            {!quizzesOnly && <button type="button" className="btn-primary" onClick={() => setCreating(true)}>
               <Plus size={16} aria-hidden="true" />
               Assignment
-            </button>
+            </button>}
             <Link className="btn-ghost" to={`${path}/new-quiz`}><Plus size={16} aria-hidden="true" /> Quiz</Link>
           </>
         )}
@@ -40,11 +41,11 @@ export default function Assignments() {
 
       {loading && !assignments && <Loading />}
       <ErrorNote error={error} onRetry={reload} />
-      {assignments?.length === 0 && <Empty>No assignments yet.</Empty>}
+      {visible?.length === 0 && <Empty>{quizzesOnly ? "No quizzes yet." : "No assignments yet."}</Empty>}
 
-      {assignments?.length > 0 && (
+      {visible?.length > 0 && (
         <ul className="card divide-y divide-slate-100">
-          {assignments.map((assignment) => {
+          {visible.map((assignment) => {
             const badge = myRole === 'student' ? submissionBadge(assignment) : null;
             return (
               <li key={assignment.id}>
@@ -68,7 +69,7 @@ export default function Assignments() {
 
       {creating && (
         <AssignmentForm
-          courseId={course.id}
+          courseId={course.id} modules={modules}
           onClose={() => setCreating(false)}
           onSaved={() => {
             setCreating(false);

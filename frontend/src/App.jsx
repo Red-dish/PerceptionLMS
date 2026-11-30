@@ -1,3 +1,5 @@
+import LateMissing from './pages/course/LateMissing';
+import CourseSettings from './pages/course/CourseSettings';
 import { Navigate, Outlet, Route, Routes, useOutletContext } from 'react-router-dom';
 import Layout from './components/Layout';
 import { Loading } from './components/ui';
@@ -61,6 +63,12 @@ export default function App() {
           <Route path="courses/:courseId" element={<CourseLayout />}>
             <Route index element={<CourseHome />} />
             <Route path="gradebook" element={<Gradebook />} />
+            <Route path="settings" element={<CourseSettings />} />
+            <Route path="late-missing" element={<LateMissing />} />
+            <Route path="quizzes" element={<Assignments quizzesOnly />} />
+            <Route path="grades" element={<Grades />} />
+            <Route path="announcements" element={<CourseHome announcementsOnly />} />
+            <Route path="syllabus" element={<CourseHome syllabusOnly />} />
             <Route path="modules" element={<Modules />} />
             <Route path="pages" element={<Pages />} />
             <Route path="pages/new" element={<PageDetail key="new-page" />} />

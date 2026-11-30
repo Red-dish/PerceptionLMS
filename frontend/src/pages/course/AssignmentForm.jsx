@@ -11,13 +11,19 @@ function startingValues(assignment) {
     due_at: assignment ? toLocalInput(assignment.due_at) : '',
     weight: assignment?.weight ?? 0,
     max_mark: assignment?.max_mark ?? 100,
+    submission_type: assignment?.submission_type ?? 'both',
+    published: assignment?.published ?? true,
+    module_id: assignment?.module_id ?? '',
+    available_from: assignment?.available_from ? toLocalInput(assignment.available_from) : '',
+    available_until: assignment?.available_until ? toLocalInput(assignment.available_until) : '',
+    late_penalty_percent: assignment?.late_penalty_percent ?? 0,
     rubric_id: assignment?.rubric_id ?? '',
   };
 }
 
 // Creates an assignment, or edits one when "assignment" is passed in.
 // Mount it only while it is open, so it starts from fresh values each time.
-export default function AssignmentForm({ courseId, assignment, onClose, onSaved }) {
+export default function AssignmentForm({ courseId, modules = [], assignment, onClose, onSaved }) {
   const [form, setForm] = useState(() => startingValues(assignment));
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -32,6 +38,10 @@ export default function AssignmentForm({ courseId, assignment, onClose, onSaved 
     const body = {
       ...form,
       due_at: fromLocalInput(form.due_at),
+      available_from: form.available_from ? fromLocalInput(form.available_from) : null,
+      available_until: form.available_until ? fromLocalInput(form.available_until) : null,
+      module_id: form.module_id || null,
+      late_penalty_percent: Number(form.late_penalty_percent),
       weight: Number(form.weight),
       max_mark: Number(form.max_mark),
       rubric_id: form.rubric_id || null,
@@ -70,6 +80,18 @@ export default function AssignmentForm({ courseId, assignment, onClose, onSaved 
             <label className="label" htmlFor="assignment-max">Maximum mark</label>
             <input id="assignment-max" type="number" min={1} max={1000} required className="input" value={form.max_mark} onChange={set('max_mark')} />
           </div>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label>Submission type<select className="input" value={form.submission_type} onChange={set('submission_type')}>
+            <option value="both">Text or file</option><option value="text">Text</option><option value="file">File</option><option value="none">No online submission</option>
+          </select></label>
+          <label>Module<select className="input" value={form.module_id} onChange={set('module_id')}>
+            <option value="">No module</option>{modules.map((module) => <option key={module.id} value={module.id}>{module.title}</option>)}
+          </select></label>
+          <label>Available from<input className="input" type="datetime-local" value={form.available_from} onChange={set('available_from')} /></label>
+          <label>Available until<input className="input" type="datetime-local" value={form.available_until} onChange={set('available_until')} /></label>
+          <label>Daily late penalty (%)<input className="input" type="number" min={0} max={100} value={form.late_penalty_percent} onChange={set('late_penalty_percent')} /></label>
+          <label className="flex items-center gap-2"><input type="checkbox" checked={form.published} onChange={(event) => setForm({ ...form, published: event.target.checked })} /> Published</label>
         </div>
         <label className="block">Rubric
           <select className="input" value={form.rubric_id} onChange={set('rubric_id')} disabled={!rubrics.data}>
