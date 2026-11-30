@@ -13,6 +13,7 @@ Deliverables are due **every Wednesday**. Progress reports are due from everyone
 - [ ] **Frontend quality check (Bishu):** the redesign, quizzes, gradebook, CSV and attempt history, on the live site. Then close #47 and #49 and move the KAN tickets from In Review to Done.
 - [ ] **Screens still to build for Epics 2–5 (Dipesh and Bishu):** Pages #36; Files page, folder choice and file links #37; rubric builder, rubric marking and the student's rubric #45; lecturer short-answer marking #48; the CSV check in Excel and Google Sheets #51; discussions #55; inbox #56; calendar week view, course colours and events #57; notifications #58.
 - [x] **Deploy (Amora) · KAN-72:** `dev` → `main` (PRs #168, #171, #173), then the API and the website, 30 Nov. Everything above is live.
+- [ ] **Group report (A3, about 3,000 words):** draft in Google Docs, shared by Amora. Technical sections, introduction and conclusion are written. Still to write, in the highlighted blocks: Apeksha, 2.3 Market and business analysis; Nancy, 6.2 AI ethics and student privacy; Yogesh, 6.3 Legal and regulatory compliance and 7.3 Security and data retention
 - [ ] **AI for the demo (Amora), Wed 2 Dec:** merged (PRs #167–#173), deployed and seeded live on 30 Nov. Left: rehearse, run the demo, then turn demo mode off and close the issues.
   - [x] Risk models compared (LR, Decision Tree, MLP; MLP chosen), risk API and lecturer "Student support" view #120
   - [x] `test-student` role, demo-student sign-in and MAI600 seed script #143
