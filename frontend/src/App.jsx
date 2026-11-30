@@ -22,6 +22,13 @@ import Calendar from './pages/Calendar';
 import Grades from './pages/Grades';
 import Login from './pages/Login';
 import Users from './pages/Users';
+import Profile from './pages/Profile';
+import Inbox from './pages/Inbox';
+import Notifications from './pages/Notifications';
+import Pages, { PageDetail } from './pages/course/Pages';
+import Files from './pages/course/Files';
+import Rubrics from './pages/course/Rubrics';
+import Discussions, { DiscussionTopic } from './pages/course/Discussions';
 
 function RequireSignIn() {
   const { user, loading } = useAuth();
@@ -46,12 +53,22 @@ export default function App() {
           <Route path="grading" element={<GradingHub />} />
           <Route path="announcements" element={<AnnouncementsHub />} />
           <Route path="assignments" element={<AssignmentsOverview />} />
+          <Route path="profile" element={<Profile />} />
+          <Route path="inbox" element={<Inbox />} />
+          <Route path="notifications" element={<Notifications />} />
           <Route path="calendar" element={<Calendar />} />
           <Route path="courses" element={<Courses />} />
           <Route path="courses/:courseId" element={<CourseLayout />}>
             <Route index element={<CourseHome />} />
             <Route path="gradebook" element={<Gradebook />} />
             <Route path="modules" element={<Modules />} />
+            <Route path="pages" element={<Pages />} />
+            <Route path="pages/new" element={<PageDetail key="new-page" />} />
+            <Route path="pages/:pageId" element={<PageDetail key="existing-page" />} />
+            <Route path="files" element={<Files />} />
+            <Route path="rubrics" element={<Rubrics />} />
+            <Route path="discussions" element={<Discussions />} />
+            <Route path="discussions/:topicId" element={<DiscussionTopic />} />
             <Route path="assistant" element={<Assistant />} />
             <Route path="support" element={<StudentSupport />} />
             <Route path="assignments" element={<Assignments />} />

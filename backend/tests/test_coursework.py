@@ -1,3 +1,5 @@
+import csv
+import io
 """Assignment settings, resubmissions, late and missing work, and the gradebook."""
 
 from datetime import UTC, datetime, timedelta
@@ -249,17 +251,19 @@ def test_gradebook_grid_totals_and_inline_editing(client, school):
 
 
 def test_release_all_marks_and_csv_export(client, school):
-    url, _ = create(client, school, title="Essay", max_mark=20)
+    url, _ = create(client, school, title='Étude, "Part A"', max_mark=20)
     client.post(f"{url}/submission", json={"text": "x"}, headers=school.student)
     client.put(f"{url}/submissions/{school.student_id}/grade", json={"mark": 17}, headers=school.lecturer)
     assert client.get("/me/grades", headers=school.student).json() == []
     assert client.post(f"{url}/release", json={"release": True}, headers=school.lecturer).json() == {"updated": 1}
     assert [g["mark"] for g in client.get("/me/grades", headers=school.student).json()] == [17]
 
-    csv = client.get(f"/courses/{school.course_id}/gradebook.csv", headers=school.lecturer)
-    assert csv.status_code == 200
-    assert csv.headers["content-type"].startswith("text/csv")
-    assert 'filename="ICT102-gradebook.csv"' in csv.headers["content-disposition"]
-    lines = csv.text.strip().splitlines()
-    assert lines[0].startswith('Student,Email,"Essay (/20, 10%)",Points')
-    assert lines[1].startswith("Jordan Lee,jordan.lee@example.edu,17,17,20,85.0")
+    export = client.get(f"/courses/{school.course_id}/gradebook.csv", headers=school.lecturer)
+    assert export.status_code == 200
+    assert export.headers["content-type"].startswith("text/csv")
+    assert 'filename="ICT102-gradebook.csv"' in export.headers["content-disposition"]
+    assert export.content.startswith(b"\xef\xbb\xbf")
+    header, row = csv.reader(io.StringIO(export.content.decode("utf-8-sig")))
+    assert header[:4] == ["Student", "Email", 'Étude, "Part A" (/20, 10%)', "Points"]
+    assert len(row) == len(header)
+    assert row[:6] == ["Jordan Lee", "jordan.lee@example.edu", "17", "17", "20", "85.0"]

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useOutletContext } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
 import { Download, FileText, Plus, Trash2 } from 'lucide-react';
 import { Empty, ErrorNote, Modal, PageHeader } from '../../components/ui';
 import { api, fileProblem, MAX_UPLOAD_MB, openDownload, uploadFile } from '../../lib/api';
@@ -44,7 +44,9 @@ function NewModule({ courseId, open, onClose, onCreated }) {
   );
 }
 
-function AddMaterial({ courseId, module, onClose, onAdded }) {
+export function AddMaterial({ courseId, module, modules = [module], folders = [], initialFolder = '', onClose, onAdded }) {
+  const [moduleId, setModuleId] = useState(module.id);
+  const [folder, setFolder] = useState(initialFolder);
   const [title, setTitle] = useState('');
   const [file, setFile] = useState(null);
   const [error, setError] = useState(null);
@@ -59,10 +61,11 @@ function AddMaterial({ courseId, module, onClose, onAdded }) {
     }
     setError(null);
     setSaving(true);
-    const materials = `/courses/${courseId}/modules/${module.id}/materials`;
+    const materials = `/courses/${courseId}/modules/${moduleId}/materials`;
     try {
       const created = await api.post(materials, {
         title,
+        folder: folder.trim(),
         file_name: file.name,
         content_type: file.type || 'application/octet-stream',
       });
@@ -82,7 +85,7 @@ function AddMaterial({ courseId, module, onClose, onAdded }) {
   };
 
   return (
-    <Modal open onClose={onClose} title={`Add material to ${module.title}`}>
+    <Modal open onClose={onClose} title="Upload course file">
       <form className="space-y-3" onSubmit={submit}>
         <div>
           <label className="label" htmlFor="material-title">Title</label>
@@ -92,6 +95,15 @@ function AddMaterial({ courseId, module, onClose, onAdded }) {
           <label className="label" htmlFor="material-file">File, up to {MAX_UPLOAD_MB} MB</label>
           <input id="material-file" type="file" required className="input" onChange={(event) => setFile(event.target.files[0] ?? null)} />
         </div>
+        {modules.length > 1 && <label className="block">Module
+          <select className="input" value={moduleId} onChange={(event) => setModuleId(event.target.value)}>
+            {modules.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+          </select>
+        </label>}
+        <label className="block">Folder path
+          <input className="input" list="course-file-folders" maxLength={200} value={folder} placeholder="Course root" onChange={(event) => setFolder(event.target.value)} />
+          <datalist id="course-file-folders">{folders.map((path) => <option key={path} value={path} />)}</datalist>
+        </label>
         <ErrorNote error={error} />
         <button className="btn-primary w-full" disabled={saving}>{saving ? 'Uploading…' : 'Add material'}</button>
       </form>
@@ -168,6 +180,8 @@ export default function Modules() {
                     {module.published ? 'Unpublish' : 'Publish'}
                   </button>
                   <button type="button" className="text-sm link" onClick={() => setAddingTo(module)}>Add material</button>
+                  <Link className="text-sm link" to={`../pages/new?module=${module.id}`}>Add page</Link>
+                  <Link className="text-sm link" to={`../files?module=${module.id}`}>Link existing file</Link>
                   <button
                     type="button"
                     aria-label={`Delete ${module.title}`}
@@ -179,8 +193,19 @@ export default function Modules() {
                 </>
               )}
             </div>
-            {module.materials.length === 0 && <div className="px-4"><Empty>No materials yet.</Empty></div>}
+            {!module.materials.length && !module.pages.length && !module.linked_files?.length && <div className="px-4"><Empty>No files or pages yet.</Empty></div>}
             <ul>
+              {module.pages.map((page) => <li key={page.id} className="border-t border-slate-100 px-4 py-3">
+                <Link className="link text-sm" to={`../pages/${page.id}`}>{page.title}</Link>
+                {canEdit && !page.published && <span className="ml-2 text-xs text-brand-muted">Draft</span>}
+              </li>)}
+              {module.linked_files?.map((file) => <li key={file.id} className="flex items-center gap-3 border-t border-slate-100 px-4 py-3">
+                <button type="button" className="link text-sm" onClick={() => download({ id: file.module_id }, file)}>{file.title}</button>
+                {canEdit && <button type="button" className="btn-ghost" onClick={() => act(async () => {
+                  await api.del(`${base}/${module.id}/file-links/${file.id}`);
+                  await reload();
+                })}>Remove link</button>}
+              </li>)}
               {module.materials.map((material) => (
                 <li key={material.id} className="flex items-center gap-3 px-4 py-3 border-t border-slate-100">
                   <FileText size={16} className="text-slate-400 shrink-0" aria-hidden="true" />
@@ -228,6 +253,7 @@ export default function Modules() {
         <AddMaterial
           courseId={course.id}
           module={addingTo}
+          folders={[...new Set(modules.flatMap((module) => module.materials.map((file) => file.folder)).filter(Boolean))].sort()}
           onClose={() => setAddingTo(null)}
           onAdded={() => {
             setAddingTo(null);

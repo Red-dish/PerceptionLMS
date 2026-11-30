@@ -1,3 +1,4 @@
+import { CompletedRubric } from './course/RubricAssessment';
 import { Link } from 'react-router-dom';
 import { Empty, ErrorNote, Loading, PageHeader } from '../components/ui';
 import { api } from '../lib/api';
@@ -33,6 +34,7 @@ export default function Grades() {
                     </Link>
                     <div className="text-xs text-slate-500">Worth {grade.weight}% of the final grade</div>
                     {grade.feedback && <p className="text-sm text-slate-600 mt-1 whitespace-pre-wrap">{grade.feedback}</p>}
+                    <CompletedRubric assessment={grade.rubric_assessment} />
                   </div>
                   <span className="badge bg-emerald-100 text-emerald-700 shrink-0">{grade.mark}/{grade.max_mark}</span>
                 </li>

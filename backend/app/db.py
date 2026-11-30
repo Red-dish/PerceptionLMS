@@ -148,6 +148,18 @@ def save_user(user: Item) -> Item:
     return put(user_key(user["id"]), user, gsi1=(f"EMAIL#{user['email']}", "USER"))
 
 
+def update_profile_fields(user_id: str, changes: Item) -> Item:
+    pk, sk = user_key(user_id)
+    return strip_keys(table().update_item(
+        Key={"PK": pk, "SK": sk},
+        ConditionExpression="attribute_exists(PK)",
+        UpdateExpression="SET " + ", ".join(f"#{field} = :{field}" for field in changes),
+        ExpressionAttributeNames={f"#{field}": field for field in changes},
+        ExpressionAttributeValues={f":{field}": value for field, value in changes.items()},
+        ReturnValues="ALL_NEW",
+    )["Attributes"])
+
+
 def create_user(*, email: str, name: str, role: str) -> Item:
     user = {
         "id": new_id(),

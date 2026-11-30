@@ -5,6 +5,7 @@ import { Empty, ErrorNote, Loading } from '../../components/ui';
 import { api, openDownload } from '../../lib/api';
 import { formatDateTime } from '../../lib/format';
 import { useLoad } from '../../lib/useLoad';
+import RubricAssessment from './RubricAssessment';
 import { LateBadge, StatusBadge } from './grading';
 
 function DownloadButton({ path, fileName }) {
@@ -244,6 +245,7 @@ export default function GradeSubmission() {
   const { assignmentId, studentId } = useParams();
   const { course, canEdit } = useOutletContext();
   const navigate = useNavigate();
+  const [rubricVersion, setRubricVersion] = useState(0);
   const path = `/courses/${course.id}/assignments/${assignmentId}`;
   const assignmentLoad = useLoad(() => api.get(path), [path]);
   const submissionsLoad = useLoad(() => api.get(`${path}/submissions`), [path]);
@@ -339,16 +341,32 @@ export default function GradeSubmission() {
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <SubmissionPanel submission={submission} path={path} />
         <div className="lg:sticky lg:top-4 self-start">
-          <GradeForm
-            // A fresh form for each student.
-            key={submission.student_id}
-            submission={submission}
-            assignment={assignment}
-            path={path}
-            next={next}
-            onSaved={onSaved}
-            onCleared={onCleared}
-          />
+          {assignment.rubric && (
+            <RubricAssessment
+              key={submission.student_id}
+              rubric={assignment.rubric}
+              submission={submission}
+              assignment={assignment}
+              path={path}
+              next={next}
+              onSaved={async (goNext) => {
+                await onSaved(goNext);
+                setRubricVersion((version) => version + 1);
+              }}
+            />
+          )}
+          <details className="mt-3" open={!assignment.rubric}>
+            <summary className="mb-2 cursor-pointer text-sm font-semibold">Manual mark</summary>
+            <GradeForm
+              key={`${submission.student_id}-${rubricVersion}`}
+              submission={submission}
+              assignment={assignment}
+              path={path}
+              next={next}
+              onSaved={onSaved}
+              onCleared={onCleared}
+            />
+          </details>
         </div>
       </div>
     </div>

@@ -1,4 +1,5 @@
 from fastapi import APIRouter, HTTPException, Response, status
+from pydantic import BaseModel
 
 from app import db, storage
 from app.routers.pages import unlink_files
@@ -53,7 +54,7 @@ def get_course(course_id: str, user: CurrentUser):
     course = db.get(db.course_key(course_id))
     items = db.query(f"COURSE#{course_id}")
     modules = {
-        item["id"]: {**item, "materials": [], "pages": []} for item in items if item["SK"].startswith("MODULE#")
+        item["id"]: {**item, "materials": [], "pages": [], "linked_files": []} for item in items if item["SK"].startswith("MODULE#")
     }
     for item in items:
         if item["SK"].startswith("MATERIAL#") and item["module_id"] in modules:
@@ -62,11 +63,24 @@ def get_course(course_id: str, user: CurrentUser):
         elif item["SK"].startswith("PAGE#") and item.get("module_id") in modules:
             if role != "student" or item["published"]:
                 modules[item["module_id"]]["pages"].append(item)
+    materials = {
+        item["id"]: item for item in items
+        if item["SK"].startswith("MATERIAL#") and item["module_id"] in modules
+    }
+    for item in items:
+        if not item["SK"].startswith("MODULE_FILE#"):
+            continue
+        target = modules.get(item["module_id"])
+        source = materials.get(item["material_id"])
+        if target and source and source["module_id"] != target["id"]:
+            if role != "student" or modules[source["module_id"]]["published"]:
+                target["linked_files"].append(source)
     # Students only see published modules.
     visible = [module for module in modules.values() if role != "student" or module["published"]]
     for module in visible:
         module["materials"] = _ordered(module["materials"])
         module["pages"] = _ordered(module["pages"])
+        module["linked_files"] = _ordered(module["linked_files"])
     return {"course": course, "my_role": role, "modules": _ordered(visible)}
 
 
@@ -88,6 +102,32 @@ def list_files(course_id: str, user: CurrentUser, folder: str | None = None):
             continue
         files.append({**material, "module_title": module["title"], "module_published": module["published"]})
     return sorted(files, key=lambda f: (f.get("folder", "").lower(), f["title"].lower()))
+
+
+class ModuleFileLink(BaseModel):
+    source_module_id: str
+    material_id: str
+
+
+@router.put("/{course_id}/modules/{module_id}/file-links", status_code=204)
+def link_module_file(course_id: str, module_id: str, body: ModuleFileLink, user: CurrentUser):
+    require_teacher(course_id, user)
+    _module_or_404(course_id, module_id)
+    _module_or_404(course_id, body.source_module_id)
+    _material_or_404(course_id, body.source_module_id, body.material_id)
+    if body.source_module_id == module_id:
+        raise HTTPException(422, "This file is already in the module")
+    db.put(
+        (f"COURSE#{course_id}", f"MODULE_FILE#{module_id}#{body.material_id}"),
+        {"module_id": module_id, "material_id": body.material_id},
+    )
+
+
+@router.delete("/{course_id}/modules/{module_id}/file-links/{material_id}", status_code=204)
+def unlink_module_file(course_id: str, module_id: str, material_id: str, user: CurrentUser):
+    require_teacher(course_id, user)
+    _module_or_404(course_id, module_id)
+    db.delete((f"COURSE#{course_id}", f"MODULE_FILE#{module_id}#{material_id}"))
 
 
 @router.post("/{course_id}/modules", response_model=Module, status_code=status.HTTP_201_CREATED)
@@ -143,6 +183,8 @@ def delete_module(course_id: str, module_id: str, user: CurrentUser):
         if page.get("module_id") == module_id:
             moved = {**db.strip_keys(page), "module_id": None, "published": False, "updated_at": db.now_iso()}
             db.put(db.page_key(course_id, page["id"]), moved)
+    for link in db.query(f"COURSE#{course_id}", f"MODULE_FILE#{module_id}#"):
+        db.delete((link["PK"], link["SK"]))
     db.delete(db.module_key(course_id, module_id))
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
