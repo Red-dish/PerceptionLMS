@@ -22,6 +22,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from app import db  # noqa: E402
 from app.auth import issue_token  # noqa: E402
+from app.config import get_settings  # noqa: E402
 from app.main import app  # noqa: E402
 
 QUESTIONS = [
@@ -38,8 +39,22 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--student-email", default="emma.park@example.com")
     args = parser.parse_args()
+    settings = get_settings()
+    # Stop before asking anything, so a run without Modal doesn't overwrite the saved evidence.
+    if not settings.modal_chat_url:
+        sys.exit(
+            "MODAL_CHAT_URL isn't set, so the assistant can't answer and the evidence would be all 503s.\n"
+            "Local: run with --env-file .env (backend/.env has the Modal values).\n"
+            "Live: set $env:MODAL_CHAT_URL, $env:MODAL_KEY and $env:MODAL_SECRET first (see ml/README.md step 7)."
+        )
+    where = "local stand-in" if os.environ.get("AWS_ENDPOINT_URL") else "AWS (live)"
+    print(f"Using table {settings.table_name} on {where}; Modal at {settings.modal_chat_url.split('//')[-1].split('/')[0]}")
     student = db.find_user_by_email(args.student_email)
-    course = next(c for c in db.query(db.ORG, "COURSE#") if c["code"] == "MAI600")
+    if student is None:
+        sys.exit(f"{args.student_email} isn't a user in {settings.table_name}. Run seed_mai600.py against this table first.")
+    course = next((c for c in db.query(db.ORG, "COURSE#") if c["code"] == "MAI600"), None)
+    if course is None:
+        sys.exit(f"There's no MAI600 course in {settings.table_name}. Run seed_mai600.py against this table first.")
     headers = {"Authorization": f"Bearer {issue_token(student)}"}
     client = TestClient(app)
     results = []

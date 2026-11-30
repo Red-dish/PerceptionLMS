@@ -116,6 +116,8 @@ podman start lms-aws
 uv run --env-file .env python scripts/local_setup.py
 ```
 
+The local stand-in keeps its data in memory only. **Each time `lms-aws` restarts (for example after a reboot), the local MAI600 class and all users are gone.** Run `local_setup.py`, sign in again, re-add the lecturer and re-run the seed.
+
 Seed the demo class. Both emails must already be users: your admin email, and a lecturer you added on the Users page.
 
 ```powershell
@@ -207,10 +209,27 @@ Close that PowerShell window afterwards, so later commands don't hit the live ta
 
 ## 7. Chatbot evidence
 
-With the Modal settings in the environment and the model warm (step 8), run from `backend/`:
+Wake the model first (step 8). The script needs two things: the Modal settings, and the table with the seeded MAI600 class. It stops without saving anything if `MODAL_CHAT_URL` isn't set. Its first line says which table and which Modal endpoint it's using.
+
+**Against your local class** (the usual way). From `backend/`, `--env-file .env` supplies the local table and the Modal values from `backend/.env`:
 
 ```powershell
 uv run --env-file .env python scripts/chat_eval.py
+```
+
+**Against the live class.** Use the same PowerShell window as step 6, so `TABLE_NAME` and `BUCKET_NAME` already point at AWS. Don't use `--env-file .env`, because it points back at the local stand-in. First copy the Modal values from `terraform.tfvars` into the window:
+
+```powershell
+$env:MODAL_CHAT_URL = (Select-String infra/terraform.tfvars -Pattern '^modal_chat_url\s*=\s*"(.*)"').Matches.Groups[1].Value
+```
+```powershell
+$env:MODAL_KEY = (Select-String infra/terraform.tfvars -Pattern '^modal_key\s*=\s*"(.*)"').Matches.Groups[1].Value
+```
+```powershell
+$env:MODAL_SECRET = (Select-String infra/terraform.tfvars -Pattern '^modal_secret\s*=\s*"(.*)"').Matches.Groups[1].Value
+```
+```powershell
+uv run python scripts/chat_eval.py
 ```
 
 It asks the brief's questions, the late-penalty conflict question and one that isn't in the notes, and saves the answers, sources and timings to `ml/chatbot-modal/evidence/chat_eval.json`. Take screenshots in the app as well.
