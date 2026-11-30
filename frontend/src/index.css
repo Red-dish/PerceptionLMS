@@ -20,3 +20,15 @@
   .eyebrow { @apply text-xs font-bold uppercase tracking-[.18em] text-brand-rust; }
   .skip-link { @apply fixed left-4 top-3 z-[100] -translate-y-24 rounded-lg bg-white px-4 py-2 font-semibold text-brand-forest shadow-lg focus:translate-y-0; }
 }
+
+.course-page-content { overflow-wrap: anywhere; }
+.course-page-content :is(p, ul, ol, blockquote, pre, table) { margin-block: .65rem; }
+.course-page-content :is(h1, h2, h3, h4, h5, h6) { font-weight: 700; margin-block: .75rem .35rem; }
+.course-page-content h1 { font-size: 1.5rem; }
+.course-page-content h2 { font-size: 1.25rem; }
+.course-page-content ul { list-style: disc; padding-inline-start: 1.5rem; }
+.course-page-content ol { list-style: decimal; padding-inline-start: 1.5rem; }
+.course-page-content a { text-decoration: underline; }
+.course-page-content :is(img, video, iframe, table) { max-width: 100%; }
+.course-page-content pre { overflow: auto; }
+.course-page-content :is(td, th) { border: 1px solid #cbd5e1; padding: .35rem; }

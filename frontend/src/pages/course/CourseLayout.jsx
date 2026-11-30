@@ -8,9 +8,12 @@ function tabs(myRole) {
   return [
     ['', 'Home'],
     ['modules', 'Modules'],
+    ['pages', 'Pages'],
+    ['files', 'Files'],
+    ['discussions', 'Discussions'],
     ['assignments', 'Assignments'],
     ['assistant', 'Assistant'],
-    ...(myRole !== 'student' ? [['gradebook', 'Gradebook'], ['support', 'Student support']] : []),
+    ...(myRole !== 'student' ? [['gradebook', 'Gradebook'], ['rubrics', 'Rubrics'], ['support', 'Student support']] : []),
     // The API only lets admins read a course's member list.
     ...(myRole === 'admin' ? [['people', 'People']] : []),
   ];
@@ -18,10 +21,10 @@ function tabs(myRole) {
 
 export default function CourseLayout() {
   const { courseId } = useParams();
-  const { data, error, loading, reload } = useLoad(() => api.get(`/courses/${courseId}`), [courseId]);
+  const { data, error, reload } = useLoad(() => api.get(`/courses/${courseId}`), [courseId]);
 
-  if (loading && !data) return <Loading />;
-  if (error && !data) {
+  if ((!data || data.course.id !== courseId) && !error) return <Loading />;
+  if (error && (!data || data.course.id !== courseId)) {
     return (
       <div className="space-y-3">
         <ErrorNote error={error} onRetry={error.status === 404 ? undefined : reload} />

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ErrorNote, Modal } from '../../components/ui';
+import { useLoad } from '../../lib/useLoad';
 import { api } from '../../lib/api';
 import { fromLocalInput, toLocalInput } from '../../lib/format';
 
@@ -10,6 +11,7 @@ function startingValues(assignment) {
     due_at: assignment ? toLocalInput(assignment.due_at) : '',
     weight: assignment?.weight ?? 0,
     max_mark: assignment?.max_mark ?? 100,
+    rubric_id: assignment?.rubric_id ?? '',
   };
 }
 
@@ -20,6 +22,7 @@ export default function AssignmentForm({ courseId, assignment, onClose, onSaved 
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
   const set = (field) => (event) => setForm({ ...form, [field]: event.target.value });
+  const rubrics = useLoad(() => api.get(`/courses/${courseId}/rubrics`), [courseId]);
   const path = `/courses/${courseId}/assignments`;
 
   const submit = async (event) => {
@@ -31,6 +34,7 @@ export default function AssignmentForm({ courseId, assignment, onClose, onSaved 
       due_at: fromLocalInput(form.due_at),
       weight: Number(form.weight),
       max_mark: Number(form.max_mark),
+      rubric_id: form.rubric_id || null,
     };
     try {
       if (assignment) await api.patch(`${path}/${assignment.id}`, body);
@@ -67,6 +71,13 @@ export default function AssignmentForm({ courseId, assignment, onClose, onSaved 
             <input id="assignment-max" type="number" min={1} max={1000} required className="input" value={form.max_mark} onChange={set('max_mark')} />
           </div>
         </div>
+        <label className="block">Rubric
+          <select className="input" value={form.rubric_id} onChange={set('rubric_id')} disabled={!rubrics.data}>
+            <option value="">No rubric</option>
+            {rubrics.data?.map((rubric) => <option value={rubric.id} key={rubric.id}>{rubric.title}</option>)}
+          </select>
+        </label>
+        <ErrorNote error={rubrics.error} onRetry={rubrics.reload} />
         <ErrorNote error={error} />
         <button className="btn-primary w-full" disabled={saving}>{saving ? 'Saving…' : 'Save assignment'}</button>
       </form>

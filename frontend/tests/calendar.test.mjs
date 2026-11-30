@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assignmentStatus, dateKey, monthCells, sortByDue } from '../src/lib/calendar.js';
+import { assignmentStatus, dateKey, monthCells, occursOn, sortByDue, weekCells } from '../src/lib/calendar.js';
 
 test('local date keys do not depend on UTC date string slicing', () => {
   assert.equal(dateKey(new Date(2026, 10, 25, 15)), '2026-11-25');
@@ -34,4 +34,23 @@ test('assignments are sorted by due date then title', () => {
   ];
   assert.deepEqual(sortByDue(input).map((a) => a.id), ['b', 'c', 'a']);
   assert.equal(input[0].id, 'a');
+});
+
+
+test('a week runs Monday to Sunday across month boundaries', () => {
+  const week = weekCells(new Date(2026, 11, 2, 12));
+  assert.deepEqual(week.map(dateKey), [
+    '2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06',
+  ]);
+});
+
+test('events appear on each affected day and exclude their midnight end', () => {
+  const event = {
+    starts_at: new Date(2026, 10, 30, 15).toISOString(),
+    ends_at: new Date(2026, 11, 2).toISOString(),
+  };
+  assert.equal(occursOn(event, new Date(2026, 10, 29)), false);
+  assert.equal(occursOn(event, new Date(2026, 10, 30)), true);
+  assert.equal(occursOn(event, new Date(2026, 11, 1)), true);
+  assert.equal(occursOn(event, new Date(2026, 11, 2)), false);
 });
