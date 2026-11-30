@@ -86,3 +86,28 @@ def test_modules_can_be_reordered(client, school):
     assert client.put(url, json={"module_ids": [second, first]}, headers=school.lecturer).status_code == 200
     course = client.get(f"/courses/{school.course_id}", headers=school.student).json()
     assert [m["title"] for m in course["modules"]] == ["Second", "First"]
+
+
+def test_module_file_links_preserve_the_source_visibility_and_use_one_file(client, school):
+    source = make_module(client, school, "Source", published=False)
+    target = make_module(client, school, "Target")
+    material = add_file(client, school, source, "Reading", "reading.pdf").json()["material"]
+    course_path = f"/courses/{school.course_id}"
+    endpoint = f"{course_path}/modules/{target}/file-links"
+    payload = {"source_module_id": source, "material_id": material["id"]}
+
+    assert client.put(endpoint, json=payload, headers=school.student).status_code == 403
+    for _ in range(2):
+        assert client.put(endpoint, json=payload, headers=school.lecturer).status_code == 204
+
+    def links(headers):
+        modules = client.get(course_path, headers=headers).json()["modules"]
+        return next(module["linked_files"] for module in modules if module["id"] == target)
+
+    assert links(school.student) == []
+    assert [file["id"] for file in links(school.lecturer)] == [material["id"]]
+    assert client.patch(f"{course_path}/modules/{source}", json={"published": True}, headers=school.lecturer).status_code == 200
+    assert [file["module_id"] for file in links(school.student)] == [source]
+    assert client.delete(f"{endpoint}/{material['id']}", headers=school.lecturer).status_code == 204
+    assert links(school.student) == []
+    assert len(client.get(f"{course_path}/files", headers=school.student).json()) == 1

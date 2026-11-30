@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Annotated, Literal, Self
 
-from pydantic import AwareDatetime, BaseModel, Field, model_validator
+from pydantic import AwareDatetime, BaseModel, Field, HttpUrl, field_validator, model_validator
 
 # "test-student": a fictional demo student with no Google account. They sign in from the
 # demo picker while DEMO_MODE is on, and act as an ordinary student inside courses.
@@ -26,6 +26,33 @@ class User(BaseModel):
     role: Role
     active: bool
     created_at: datetime
+    avatar_url: str | None = None
+    google_name: str | None = None
+    google_avatar_url: str | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def default_avatar(cls, value):
+        if isinstance(value, dict) and "avatar_url" not in value:
+            return {**value, "avatar_url": value.get("google_avatar_url")}
+        return value
+
+
+class ProfileUpdate(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    avatar_url: HttpUrl | None = None
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def trim_name(cls, value):
+        return value.strip() if isinstance(value, str) else value
+
+    @field_validator("avatar_url")
+    @classmethod
+    def https_avatar(cls, value):
+        if value and (value.scheme != "https" or value.username or value.password):
+            raise ValueError("Use an HTTPS image URL without credentials")
+        return value
 
 
 class DemoLogin(BaseModel):
@@ -186,6 +213,7 @@ class Module(BaseModel):
     created_at: datetime
     materials: list[Material] = []
     pages: list[PageSummary] = []
+    linked_files: list[Material] = []
 
 
 class ModuleCreate(BaseModel):

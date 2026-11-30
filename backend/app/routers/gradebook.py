@@ -133,7 +133,7 @@ def gradebook_csv(course_id: str, user: CurrentUser):
         )
     file_name = f"{book['course']['code']}-gradebook.csv"
     return Response(
-        out.getvalue(),
+        out.getvalue().encode("utf-8-sig"),
         media_type="text/csv",
         headers={"Content-Disposition": f'attachment; filename="{file_name}"'},
     )

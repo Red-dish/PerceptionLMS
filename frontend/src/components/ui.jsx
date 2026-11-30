@@ -1,4 +1,4 @@
-import { useEffect, useId } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { X } from 'lucide-react';
 
 export function PageHeader({ title, subtitle, children }) {
@@ -34,11 +34,12 @@ export function Stat({ icon: Icon, label, value, tone = 'blue' }) {
   );
 }
 
-export function Avatar({ name = 'User' }) {
+export function Avatar({ name = 'User', src }) {
+  const [failed, setFailed] = useState(null);
   const initials = String(name).trim().split(/\s+/).map((part) => part[0]).slice(0, 2).join('').toUpperCase();
   return (
     <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-mint text-xs font-bold text-brand-forest" aria-hidden="true">
-      {initials}
+      {src && src !== failed ? <img src={src} alt="" referrerPolicy="no-referrer" className="h-full w-full rounded-full object-cover" onError={() => setFailed(src)} /> : initials}
     </div>
   );
 }

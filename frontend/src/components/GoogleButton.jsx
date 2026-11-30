@@ -42,7 +42,7 @@ export default function GoogleButton({ onCredential }) {
           theme: 'outline',
           size: 'large',
           text: 'signin_with',
-          width: 320,
+          width: 256,
         });
       })
       .catch((error) => {

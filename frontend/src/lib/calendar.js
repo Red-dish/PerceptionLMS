@@ -29,3 +29,27 @@ export function sortByDue(items) {
     return diff || String(a.title).localeCompare(String(b.title));
   });
 }
+
+export function weekCells(date) {
+  const offset = (date.getDay() + 6) % 7;
+  return Array.from({ length: 7 }, (_, index) =>
+    new Date(date.getFullYear(), date.getMonth(), date.getDate() - offset + index, 12)
+  );
+}
+
+export function occursOn(event, date) {
+  const start = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const end = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
+  return new Date(event.starts_at) < end && new Date(event.ends_at) > start;
+}
+
+const courseColors = [
+  'bg-emerald-100 text-emerald-950', 'bg-blue-100 text-blue-950', 'bg-violet-100 text-violet-950',
+  'bg-amber-100 text-amber-950', 'bg-rose-100 text-rose-950', 'bg-cyan-100 text-cyan-950',
+];
+
+export function courseColor(courseId) {
+  let hash = 0;
+  for (const character of courseId) hash = (Math.imul(hash, 31) + character.codePointAt(0)) >>> 0;
+  return courseColors[hash % courseColors.length];
+}

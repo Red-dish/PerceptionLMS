@@ -68,8 +68,13 @@ export function AuthProvider({ children }) {
     window.google?.accounts?.id?.disableAutoSelect();
   }, []);
 
+  const saveProfile = async (profile) => {
+    const updated = await api.patch('/me', profile);
+    setUser((current) => current?.id === updated.id ? asAppUser(updated) : current);
+  };
+
   return (
-    <AuthContext.Provider value={{ user, loading, notice, signIn, demoSignIn, signOut }}>
+    <AuthContext.Provider value={{ user, loading, notice, signIn, demoSignIn, signOut, saveProfile }}>
       {children}
     </AuthContext.Provider>
   );

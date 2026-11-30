@@ -1,9 +1,10 @@
 from fastapi import APIRouter, HTTPException, status
+from pydantic import ValidationError
 
 from app import db
 from app.auth import issue_token, verify_google_token
 from app.config import get_settings
-from app.models import DemoAccount, DemoLogin, GoogleLogin, TokenResponse
+from app.models import DemoAccount, DemoLogin, GoogleLogin, ProfileUpdate, TokenResponse
 
 router = APIRouter(prefix="/auth", tags=["sign-in"])
 
@@ -23,6 +24,14 @@ def sign_in_with_google(body: GoogleLogin):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Test student accounts sign in from the demo picker")
     if not user["active"]:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Your account has been deactivated")
+    google_name = str(claims.get("name") or "").strip()[:120] or None
+    try:
+        avatar = ProfileUpdate(name="Google", avatar_url=claims.get("picture")).model_dump(mode="json")["avatar_url"]
+    except ValidationError:
+        avatar = None
+    defaults = {"google_name": google_name, "google_avatar_url": avatar}
+    if any(user.get(key) != value for key, value in defaults.items()):
+        user = db.update_profile_fields(user["id"], defaults)
     return {"access_token": issue_token(user), "user": user}
 
 

@@ -6,6 +6,7 @@ import { formatDateTime } from '../../lib/format';
 import { useLoad } from '../../lib/useLoad';
 import QuizBuilder from './QuizBuilder';
 import QuizSettings from './QuizSettings';
+import QuizMarking from './QuizMarking';
 import QuizTaking from './QuizTaking';
 
 function QuizHeading({ title, subtitle }) {
@@ -45,7 +46,7 @@ export default function QuizDetail({ assignmentsPath, quizPath, canEdit, legacy,
   const { data, loading, error, reload } = useLoad(async () => {
     const quiz = await api.get(quizPath);
     const attempts = canEdit && quiz.question_count > 0 ? await api.get(`${quizPath}/attempts`) : [];
-    return { quiz, locked: attempts.length > 0 };
+    return { quiz, attempts };
   }, [quizPath, canEdit]);
 
   if (legacy && !canEdit && (error?.status === 404 || data?.quiz.question_count === 0)) return legacy;
@@ -60,8 +61,9 @@ export default function QuizDetail({ assignmentsPath, quizPath, canEdit, legacy,
           <QuizHeading title={data.quiz.title} subtitle={`Quiz · Due ${formatDateTime(data.quiz.due_at)} · ${data.quiz.published ? 'Published' : 'Draft'}`} />
           {data.quiz.instructions && <p className="whitespace-pre-wrap break-words text-sm">{data.quiz.instructions}</p>}
           {canEdit
-            ? <QuizBuilder quiz={data.quiz} path={quizPath} assignmentsPath={assignmentsPath} locked={data.locked} reload={reload} />
+            ? <QuizBuilder quiz={data.quiz} path={quizPath} assignmentsPath={assignmentsPath} locked={data.attempts.length > 0} reload={reload} />
             : <QuizTaking quiz={data.quiz} path={quizPath} reload={reload} />}
+          {canEdit && data.quiz.questions?.some((question) => question.type === 'short_answer') && <QuizMarking attempts={data.attempts} path={quizPath} reload={reload} />}
           {legacy && canEdit && data.quiz.question_count === 0 && <details className="card p-4"><summary className="cursor-pointer font-semibold">Assignment submissions</summary><div className="pt-4">{legacySubmissions}</div></details>}
         </>
       )}
