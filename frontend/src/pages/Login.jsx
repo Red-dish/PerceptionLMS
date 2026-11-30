@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { BookOpen, ClipboardList, GraduationCap, Megaphone } from 'lucide-react';
+import { GraduationCap } from 'lucide-react';
 import GoogleButton from '../components/GoogleButton';
 import { ErrorNote, Loading } from '../components/ui';
 import { api } from '../lib/api';
@@ -14,14 +14,14 @@ function DemoStudents({ onPick, disabled }) {
   }, []);
   if (!accounts.length) return null;
   return (
-    <div className="mt-8 border-t border-slate-200 pt-6">
+    <div className="mt-4 border-t border-brand-line pt-3">
       <h2 className="text-sm font-semibold text-slate-900">Demo students</h2>
       <p className="mb-3 text-xs text-slate-500">Fictional accounts for the demonstration. No password needed.</p>
       <ul className="space-y-2">
         {accounts.map((account) => (
           <li key={account.id}>
-            <button type="button" className="btn-secondary flex w-full items-center justify-between gap-3 text-left" disabled={disabled} onClick={() => onPick(account.id)}>
-              <span className="font-semibold">{account.name}</span><span className="text-xs font-normal text-slate-500">{account.email}</span>
+            <button type="button" className="btn-ghost w-full flex-wrap justify-between gap-x-3 gap-y-1 text-left" disabled={disabled} onClick={() => onPick(account.id)}>
+              <span className="font-semibold">{account.name}</span><span className="break-all text-xs font-normal text-brand-muted">{account.email}</span>
             </button>
           </li>
         ))}
@@ -29,12 +29,6 @@ function DemoStudents({ onPick, disabled }) {
     </div>
   );
 }
-
-const highlights = [
-  [BookOpen, 'Course modules and materials'],
-  [ClipboardList, 'Assignments, submissions and marks'],
-  [Megaphone, 'Announcements from your lecturers'],
-];
 
 export default function Login() {
   const { user, loading, notice, signIn, demoSignIn } = useAuth();
@@ -57,44 +51,29 @@ export default function Login() {
   const onCredential = (credential) => run(() => signIn(credential));
 
   return (
-    <div className="min-h-screen grid lg:grid-cols-2">
-      <div className="hidden lg:flex flex-col justify-between p-12 bg-gradient-to-br from-blue-700 via-indigo-700 to-slate-900 text-white">
-        <div className="flex items-center gap-3 text-xl font-bold">
-          <div className="w-10 h-10 rounded-xl bg-white/15 grid place-items-center">
-            <GraduationCap aria-hidden="true" />
+    <main className="flex min-h-screen items-center justify-center px-3 py-6 sm:px-6">
+      <section aria-labelledby="login-title" className="card w-full max-w-sm p-4 sm:p-6">
+        <div className="flex items-center gap-3">
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-mint text-brand-forest">
+            <GraduationCap size={22} aria-hidden="true" />
           </div>
-          Perception LMS
+          <div>
+            <p className="text-sm font-bold text-brand-ink">Perception LMS</p>
+            <p className="text-xs text-brand-muted">ASA College</p>
+          </div>
         </div>
-        <div>
-          <h2 className="text-4xl font-bold leading-tight mb-4">Everything for your courses, in one place.</h2>
-          <ul className="space-y-3 text-blue-100">
-            {highlights.map(([Icon, text]) => (
-              <li key={text} className="flex items-center gap-3">
-                <Icon size={18} aria-hidden="true" />
-                {text}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <p className="text-sm text-blue-200">ASA College</p>
-      </div>
-
-      <div className="flex items-center justify-center p-6">
-        <div className="w-full max-w-sm">
-          <h1 className="text-3xl font-bold text-slate-900">Welcome back</h1>
-          <p className="text-slate-500 mt-1 mb-8">Sign in with the Google account your college added.</p>
+        <h1 id="login-title" className="mt-4 font-display text-2xl font-semibold">Sign in</h1>
+        <p className="mt-1 text-sm text-brand-muted">Use the Google account registered with your college.</p>
+        <div className="mt-3">
           {loading || signingIn ? <Loading label="Signing you in…" /> : null}
-          {/* Stays mounted while signing in, because Google's button can't be drawn twice in a row reliably. */}
+          {/* Keep Google's button mounted during sign-in. */}
           <div className={loading || signingIn ? 'hidden' : ''}>
             <GoogleButton onCredential={onCredential} />
           </div>
-          <DemoStudents disabled={loading || signingIn} onPick={(id) => run(() => demoSignIn(id))} />
-          <div className="mt-4 space-y-2">
-            <ErrorNote error={error} />
-            {!error && <ErrorNote error={notice || null} />}
-          </div>
         </div>
-      </div>
-    </div>
+        <DemoStudents disabled={loading || signingIn} onPick={(id) => run(() => demoSignIn(id))} />
+        {(error || notice) && <div className="mt-3"><ErrorNote error={error || notice} /></div>}
+      </section>
+    </main>
   );
 }
