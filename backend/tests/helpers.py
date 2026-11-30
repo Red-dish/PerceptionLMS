@@ -10,7 +10,7 @@ CLIENT_ID = "test-client.apps.googleusercontent.com"
 GOOGLE_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 
 
-def google_token(email, name="Test User", *, audience=CLIENT_ID, verified=True, hd=None):
+def google_token(email, name="Test User", *, audience=CLIENT_ID, verified=True, hd=None, picture=None):
     """An ID token like the one Google's sign-in button gives the frontend."""
     now = int(time.time())
     claims = {
@@ -23,6 +23,8 @@ def google_token(email, name="Test User", *, audience=CLIENT_ID, verified=True, 
         "iat": now,
         "exp": now + 600,
     }
+    if picture:
+        claims["picture"] = picture
     if hd:
         claims["hd"] = hd
     return jwt.encode(claims, GOOGLE_KEY, algorithm="RS256")

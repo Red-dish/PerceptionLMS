@@ -1,3 +1,4 @@
+import { CompletedRubric } from './RubricAssessment';
 import { useState } from 'react';
 import { Link, useOutletContext, useParams } from 'react-router-dom';
 import { Download, EyeOff, Pencil, Send } from 'lucide-react';
@@ -76,6 +77,7 @@ function StudentSubmission({ assignment, path, onSubmitted }) {
             <div className="mt-3 pt-3 border-t border-slate-100">
               <div className="font-semibold">Mark: {submission.mark}/{assignment.max_mark}</div>
               {submission.feedback && <p className="text-sm text-slate-700 mt-1 whitespace-pre-wrap">{submission.feedback}</p>}
+              <CompletedRubric assessment={submission.rubric_assessment} />
             </div>
           )}
         </div>

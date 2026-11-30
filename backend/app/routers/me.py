@@ -4,7 +4,7 @@ from app import coursework as cw
 from app import db
 from app.access import my_courses
 from app.auth import CurrentUser
-from app.models import Dashboard, Grade, User
+from app.models import Dashboard, Grade, ProfileUpdate, User
 from app.routers.announcements import is_published, shown_at
 
 router = APIRouter(prefix="/me", tags=["me"])
@@ -13,6 +13,11 @@ router = APIRouter(prefix="/me", tags=["me"])
 @router.get("", response_model=User)
 def me(user: CurrentUser):
     return user
+
+
+@router.patch("", response_model=User)
+def update_profile(body: ProfileUpdate, user: CurrentUser):
+    return db.update_profile_fields(user["id"], body.model_dump(mode="json"))
 
 
 @router.get("/dashboard", response_model=Dashboard)

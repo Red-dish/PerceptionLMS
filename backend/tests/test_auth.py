@@ -71,3 +71,37 @@ def test_duplicate_users_and_course_codes_are_refused(client, school):
     assert client.post("/admin/users", json=user, headers=school.admin).status_code == 409
     course = {"code": "ICT102", "title": "Copy", "term": "Term 4 2026"}
     assert client.post("/admin/courses", json=course, headers=school.admin).status_code == 409
+
+
+def test_profile_can_restore_google_defaults_without_resetting_custom_values_on_login(client, school):
+    google_avatar = "https://example.edu/google-avatar.png"
+    credential = google_token("jordan.lee@example.edu", "Jordan Google", picture=google_avatar)
+    login = client.post("/auth/google", json={"credential": credential}).json()["user"]
+    assert login["google_name"] == "Jordan Google"
+    assert login["google_avatar_url"] == google_avatar
+    assert login["avatar_url"] == google_avatar
+
+    changed = client.patch("/me", headers=school.student, json={
+        "name": "  Jordan Custom  ",
+        "avatar_url": "https://example.edu/custom-avatar.png",
+        "role": "admin",
+    })
+    assert changed.status_code == 200
+    assert changed.json()["name"] == "Jordan Custom"
+    assert changed.json()["role"] == "student"
+    assert client.patch("/me", headers=school.student, json={
+        "name": "Jordan", "avatar_url": "http://example.edu/avatar.png",
+    }).status_code == 422
+    login = client.post("/auth/google", json={"credential": credential}).json()["user"]
+    assert login["name"] == "Jordan Custom"
+    assert login["avatar_url"] == "https://example.edu/custom-avatar.png"
+    restored = client.patch("/me", headers=school.student, json={
+        "name": login["google_name"], "avatar_url": login["google_avatar_url"],
+    }).json()
+    assert (restored["name"], restored["avatar_url"]) == ("Jordan Google", google_avatar)
+
+
+def test_explicitly_removing_avatar_survives_sign_in(client, school):
+    assert client.patch("/me", headers=school.student, json={"name": "Jordan", "avatar_url": None}).status_code == 200
+    credential = google_token("jordan.lee@example.edu", picture="https://example.edu/google-avatar.png")
+    assert client.post("/auth/google", json={"credential": credential}).json()["user"]["avatar_url"] is None
