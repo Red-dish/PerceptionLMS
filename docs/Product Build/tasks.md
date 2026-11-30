@@ -9,14 +9,17 @@ Our lecturer sets a deliverable each week, **due every Wednesday**. This file li
 > **Requirements extended on 18 Nov (v3):** the lecturer's *ASA Smart LMS* brief adds to the Session 4 AI tasks (v2), which still stand: a student course chatbot over unit documents, and lecturer risk labels from our trained model (logistic regression, compared with a Decision Tree baseline and a small MLP), demonstrated with a five-student MAI600 class. See [requirements/v3.md](../requirements/v3.md) and [ai-features-plan.md](ai-features-plan.md). Owner: Amora. Progress checkpoint Wed 25 Nov; final demo and presentation Thu 3 Dec.
 
 ## Final demo: v3 AI features
-Due **Wed 2 Dec** (moved from Thu 3 Dec). Built on branch `feat/v3-ai-demo` (Amora, 29 Nov); not merged or deployed yet.
+Due **Wed 2 Dec** (moved from Thu 3 Dec). Built by Amora (PRs #167–#173); merged to `main`, deployed and seeded live on 30 Nov.
 
 - [x] At-risk model: logistic regression, Decision Tree baseline and MLP compared; MLP chosen; evidence in `ml/at-risk/README.md` · #120 · KAN-83
 - [x] Risk API and lecturer **Student support** page · #120
 - [x] `test-student` role, demo-student sign-in and MAI600 seed script · #143 · KAN-117
 - [x] Student course assistant: Qwen3.5-4B on Modal, sources, "I cannot confirm", and the conflict check (using the PDF's own late-penalty contradiction) · #123 · KAN-86
-- [ ] Merge to `main` and deploy (KAN-72), seed the live MAI600 class, rehearse both demos (Amora)
+- [x] Merge to `main` and deploy (KAN-72), seed the live MAI600 class (Amora, 30 Nov)
+- [ ] Rehearse both demos on the live site (Amora)
 - [ ] Presentation and progress report 2 (everyone speaks)
+
+**Epics 1–5 finished (30 Nov):** Dipesh built every remaining screen: pages, files, rubrics, short-answer marking, discussions, inbox, calendar, notifications and profile (PR #181). He also built the parts still unticked on closed features, such as course settings, CSV imports and late and missing reports (PR #186). Both are merged into `main`. **Not live yet:** they still need deploying (Amora, KAN-72). Left: check the CSV export in Google Sheets (#51, KAN-95), and Bishu's check of the new screens on the live site.
 
 ## Week 3 deliverable: AI at-risk prediction and quiz backend
 Due **Wed 18 Nov**. New requirement from the client (Session 4): make the LMS smarter with AI. See [Epic 6 #118](https://github.com/Red-dish/PerceptionLMS/issues/118).
@@ -29,7 +32,7 @@ Due **Wed 18 Nov**. New requirement from the client (Session 4): make the LMS sm
   - Expected outcome: a trained, saved model, and we can explain what it predicts and how its accuracy was measured
 - [x] Quiz builder backend, GitHub #47, handed over to Dipesh and Bishu (Roshan, PR #129, merged 16 Nov) · KAN-92
 - [x] Quiz taking and auto-grading backend, GitHub #48, handed over to Dipesh and Bishu (Roshan, PR #130, merged 16 Nov; 61 tests pass) · KAN-93
-- [ ] Deploy the coursework and quiz API: gradebook, CSV, files and late work (PR #85) and quizzes (PRs #129, #130) are merged and tested but not live yet (Amora) · KAN-72
+- [x] Deploy the coursework and quiz API: gradebook, CSV, files and late work (PR #85) and quizzes (PRs #129, #130) (Amora, live 30 Nov) · KAN-72
 
 ### Business team
 - [x] AI requirement analysis: user stories and acceptance criteria for the AI features, GitHub #121 (Apeksha, PR #135) · KAN-84
