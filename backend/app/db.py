@@ -10,6 +10,7 @@ from functools import cache
 from typing import Any
 
 import boto3
+from botocore.exceptions import ClientError
 from boto3.dynamodb.conditions import Key
 
 from app.config import get_settings
@@ -148,16 +149,41 @@ def save_user(user: Item) -> Item:
     return put(user_key(user["id"]), user, gsi1=(f"EMAIL#{user['email']}", "USER"))
 
 
-def update_profile_fields(user_id: str, changes: Item) -> Item:
+def update_profile_fields(user_id: str, changes: Item, *, initialize_name: bool = False) -> Item:
     pk, sk = user_key(user_id)
-    return strip_keys(table().update_item(
+    names = {f"#{field}": field for field in changes}
+    values = {f":{field}": value for field, value in changes.items()}
+    condition = "attribute_exists(PK)"
+    if initialize_name:
+        condition += " AND attribute_not_exists(#profile_custom_name) AND attribute_not_exists(#google_name_initialized)"
+        names["#profile_custom_name"] = "profile_custom_name"
+        names["#google_name_initialized"] = "google_name_initialized"
+    updated = strip_keys(table().update_item(
         Key={"PK": pk, "SK": sk},
-        ConditionExpression="attribute_exists(PK)",
+        ConditionExpression=condition,
         UpdateExpression="SET " + ", ".join(f"#{field} = :{field}" for field in changes),
-        ExpressionAttributeNames={f"#{field}": field for field in changes},
-        ExpressionAttributeValues={f":{field}": value for field, value in changes.items()},
+        ExpressionAttributeNames=names,
+        ExpressionAttributeValues=values,
         ReturnValues="ALL_NEW",
     )["Attributes"])
+    if "name" in changes:
+        sync_member_names(user_id, updated["name"])
+    return updated
+
+
+def sync_member_names(user_id: str, name: str) -> None:
+    for member in query(f"USER#{user_id}", "COURSE#", by_gsi1=True):
+        try:
+            table().update_item(
+                Key={"PK": member["PK"], "SK": member["SK"]},
+                ConditionExpression="attribute_exists(PK)",
+                UpdateExpression="SET #name = :name",
+                ExpressionAttributeNames={"#name": "name"},
+                ExpressionAttributeValues={":name": name},
+            )
+        except ClientError as error:
+            if error.response["Error"]["Code"] != "ConditionalCheckFailedException":
+                raise
 
 
 def create_user(*, email: str, name: str, role: str) -> Item:

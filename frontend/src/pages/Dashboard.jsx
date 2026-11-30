@@ -39,6 +39,20 @@ function Announcements({ announcements, courseCode }) {
   </section>;
 }
 
+function GradingQueue({ items, courseCode }) {
+  return <section className="card space-y-3 p-5" aria-labelledby="grading-queue-title">
+    <div className="flex flex-wrap justify-between gap-2">
+      <h2 id="grading-queue-title" className="font-display text-xl font-semibold">Waiting for grading</h2>
+      <Link className="link text-sm" to="/grading">Open grading</Link>
+    </div>
+    {items.length === 0 && <Empty>No submissions or quiz attempts are waiting for grading.</Empty>}
+    <ul className="divide-y divide-brand-line">{items.map((item) => <li className="py-2" key={item.id}>
+      <Link className="link font-semibold" to={`/courses/${item.course_id}/assignments/${item.id}`}>{item.title}</Link>
+      <p className="text-sm text-brand-muted">{courseCode(item.course_id)} · {item.pending} to mark</p>
+    </li>)}</ul>
+  </section>;
+}
+
 function RoleStats({ role, dashboard, people }) {
   if (role === 'admin') {
     const count = (wanted) => (people || []).filter((p) => p.role === wanted).length;
@@ -80,7 +94,7 @@ export default function Dashboard() {
         {dashboard.courses.length === 0 && <div className="card p-6"><Empty>{user.role === 'admin' ? <>No courses yet. <Link to="/courses" className="link">Create the first one</Link>.</> : 'You are not enrolled in any courses yet. Ask an administrator to add you.'}</Empty></div>}
         <div className="grid gap-4 sm:grid-cols-2">{dashboard.courses.map((course) => <CourseCard key={course.id} course={course} />)}</div>
       </section>
-      <div className="space-y-5"><Upcoming assignments={dashboard.upcoming} courseCode={courseCode} /><Announcements announcements={dashboard.announcements} courseCode={courseCode} /></div>
+      <div className="space-y-5">{user.role !== 'student' && <GradingQueue items={dashboard.grading_queue ?? []} courseCode={courseCode} />}<Upcoming assignments={dashboard.upcoming} courseCode={courseCode} /><Announcements announcements={dashboard.announcements} courseCode={courseCode} /></div>
     </div>
   </div>;
 }

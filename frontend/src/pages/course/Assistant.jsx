@@ -12,10 +12,10 @@ function Answer({ entry }) {
   const { reply } = entry;
   return (
     <div className="space-y-2">
-      <p className="text-right"><span className="inline-block max-w-full break-words rounded-xl bg-brand-mint px-3 py-1.5 text-left text-sm text-brand-ink">{entry.question}</span></p>
-      <div className="space-y-2 break-words rounded-xl border border-brand-line bg-white px-3 py-2 text-sm">
+      <p className="text-left"><span className="inline-block max-w-full whitespace-pre-wrap break-words rounded-md bg-brand-mint px-3 py-1.5 text-left text-sm text-brand-ink">{entry.question}</span></p>
+      <div className="space-y-2 break-words rounded-lg border border-brand-line bg-white px-3 py-2 text-sm">
         {reply.conflict && (
-          <p className="flex items-start gap-2 rounded-lg bg-amber-50 p-2 text-amber-900"><AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+          <p className="flex items-start gap-2 rounded-md bg-amber-50 p-2 text-amber-900"><AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
             Conflicting sources: check the current official Canvas page.</p>
         )}
         {!reply.can_confirm && <span className="badge bg-slate-200 text-slate-700">Cannot confirm</span>}
@@ -55,7 +55,7 @@ function Documents({ course, canEdit }) {
   }
 
   return (
-    <details className="rounded-xl border border-brand-line px-3 py-2 text-sm" open={canEdit && !docs.data?.length}>
+    <details className="rounded-lg border border-brand-line px-3 py-2 text-sm" open={canEdit && !docs.data?.length}>
       <summary className="cursor-pointer font-semibold">Documents the assistant answers from ({docs.data?.length ?? '…'})</summary>
       <ul className="mt-2 space-y-1 text-brand-muted">
         {(docs.data || []).map((doc) => <li key={doc.material_id}>{doc.document}</li>)}
@@ -111,7 +111,7 @@ export default function Assistant() {
         <h1 className="font-display text-2xl font-semibold tracking-tight text-brand-ink">Course assistant</h1>
         <p className="mt-1 text-sm text-brand-muted">Ask about {course.code}. Answers cite the unit documents.</p>
       </header>
-      <section aria-label="Conversation" className="card overflow-hidden">
+      <section aria-label="Conversation" className="card overflow-hidden rounded-lg">
         <div role="log" aria-label="Chat messages" className="space-y-2 bg-brand-paper/60 p-3">
           {history.length === 0 && <p className="text-sm text-brand-muted">Try “What is {course.code} about?” or “When is A3 due?”</p>}
           {history.map((entry, index) => <Answer key={index} entry={entry} />)}
@@ -121,9 +121,9 @@ export default function Assistant() {
           <ErrorNote error={error} />
           <form onSubmit={ask} className="flex gap-2">
             <label htmlFor="assistant-question" className="sr-only">Your question</label>
-            <input id="assistant-question" className="input min-w-0 flex-1" maxLength={500} placeholder="Ask about this unit" value={question}
+            <input id="assistant-question" className="input min-w-0 flex-1 rounded-md" maxLength={500} placeholder="Ask about this unit" value={question}
               disabled={asking} onChange={(event) => setQuestion(event.target.value)} />
-            <button className="btn-primary shrink-0" disabled={asking || question.trim().length < 2}><Send size={16} aria-hidden="true" /> Ask</button>
+            <button className="btn-primary shrink-0 rounded-md" disabled={asking || question.trim().length < 2}><Send size={16} aria-hidden="true" /> Ask</button>
           </form>
           <p className="text-xs text-brand-muted">AI answers can be wrong. Check Canvas for assessment dates and rules. Your questions are not linked to your grades.</p>
         </div>

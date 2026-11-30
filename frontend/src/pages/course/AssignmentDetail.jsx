@@ -1,3 +1,4 @@
+import SubmissionStatus from './SubmissionStatus';
 import { CompletedRubric } from './RubricAssessment';
 import { useState } from 'react';
 import { Link, useOutletContext, useParams } from 'react-router-dom';
@@ -238,7 +239,7 @@ function Submissions({ assignment, path }) {
 
 export default function AssignmentDetail() {
   const { assignmentId } = useParams();
-  const { course, myRole, canEdit } = useOutletContext();
+  const { course, modules, myRole, canEdit } = useOutletContext();
   const [editing, setEditing] = useState(false);
   const list = `/courses/${course.id}/assignments`;
   const path = `${list}/${assignmentId}`;
@@ -278,11 +279,16 @@ export default function AssignmentDetail() {
         {assignment.instructions && <p className="text-sm text-slate-700 whitespace-pre-wrap">{assignment.instructions}</p>}
       </div>
 
+      {myRole === 'student' && assignment.my_grant && <p className="card p-3 text-sm">
+        {assignment.my_grant.until ? `Extension until ${formatDateTime(assignment.my_grant.until)}` : 'Your lecturer has allowed another submission.'}
+        {assignment.my_grant.note && ` · ${assignment.my_grant.note}`}
+      </p>}
       {submissions}
+      {canEdit && <SubmissionStatus path={path} />}
 
       {editing && (
         <AssignmentForm
-          courseId={course.id}
+          courseId={course.id} modules={modules}
           assignment={assignment}
           onClose={() => setEditing(false)}
           onSaved={() => {
@@ -304,6 +310,7 @@ export default function AssignmentDetail() {
       canEdit={canEdit}
       legacy={assignment.submission_type !== 'none' ? assignmentView : null}
       legacySubmissions={submissions}
+      submissionStatus={canEdit && <SubmissionStatus path={path} />}
     />
   );
 }

@@ -164,7 +164,7 @@ Only Amora deploys, because the Terraform state lives on her computer (see [back
    ```powershell
    (Invoke-RestMethod https://p4r5x8qd32.execute-api.ap-southeast-2.amazonaws.com/openapi.json).paths.PSObject.Properties.Name | Select-String "demo|risk|chat"
    ```
-4. Publish the website from `frontend/`. Check that `.env.local` points at the **live** API first:
+4. Publish the website from `frontend/`. The build takes the API address from `.env.production.local`, which points at the **live** API, so `.env.local` can stay on `http://localhost:8000`. Without `.env.production.local`, check that `.env.local` points at the live API first. See [frontend/README.md](../frontend/README.md#publishing).
    ```powershell
    npm run build
    ```

@@ -418,6 +418,28 @@ def release_all(course_id: str, assignment_id: str, body: ReleaseSet, user: Curr
     return {"updated": updated}
 
 
+@router.get("/{assignment_id}/submission-status")
+def submission_status(course_id: str, assignment_id: str, user: CurrentUser):
+    require_teacher(course_id, user)
+    assignment = _assignment_or_404(course_id, assignment_id)
+    if assignment.get("kind") == "quiz":
+        quizzes.settle(assignment)
+    submissions, grants = cw.assignment_records(assignment_id)
+    moment = cw.now()
+    result = []
+    for student in cw.course_students(course_id):
+        student_id = student["user_id"]
+        submission = submissions.get(student_id)
+        grant = grants.get(student_id)
+        result.append({
+            "student_id": student_id, "student_name": student["name"],
+            "status": cw.work_status(assignment, submission, grant, moment),
+            "late": bool(submission and submission.get("late")),
+            "grant": db.strip_keys(grant) if grant else None,
+        })
+    return result
+
+
 @router.get("/{assignment_id}/resubmissions", response_model=list[Grant])
 def list_grants(course_id: str, assignment_id: str, user: CurrentUser):
     require_teacher(course_id, user)
