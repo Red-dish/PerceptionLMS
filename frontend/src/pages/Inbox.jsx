@@ -7,7 +7,9 @@ import { formatDateTime } from '../lib/format';
 import { useLoad } from '../lib/useLoad';
 
 const coursePath = (courseId) => `/inbox/courses/${encodeURIComponent(courseId)}`;
-const threadLink = (courseId, id) => `/inbox?${new URLSearchParams({ course: courseId, conversation: id })}`;
+const threadPath = (courseId) => courseId ? coursePath(courseId) : '/inbox/direct';
+const threadParams = (courseId, id) => ({ ...(courseId ? { course: courseId } : {}), conversation: id });
+const threadLink = (courseId, id) => `/inbox?${new URLSearchParams(threadParams(courseId, id))}`;
 
 function MessageForm({ onSend, disabled, children, label }) {
   const [body, setBody] = useState('');
@@ -35,38 +37,47 @@ function MessageForm({ onSend, disabled, children, label }) {
   );
 }
 
-function Compose({ courses, onSent }) {
+function Compose({ courses, direct, onSent }) {
   const [courseId, setCourseId] = useState('');
   const [ids, setIds] = useState([]);
+  const [search, setSearch] = useState('');
+  const scope = direct ? '/inbox/direct' : courseId && coursePath(courseId);
   const members = useLoad(async () => ({
-    courseId, people: courseId ? await api.get(`${coursePath(courseId)}/recipients`) : [],
-  }), [courseId]);
-  const people = members.data?.courseId === courseId ? members.data.people : [];
+    scope, people: scope ? await api.get(`${scope}/recipients`) : [],
+  }), [scope]);
+  const people = members.data?.scope === scope ? members.data.people : [];
+  const query = search.trim().toLowerCase();
+  const visiblePeople = people.filter((person) => !direct || ids.includes(person.id) ||
+    person.name.toLowerCase().includes(query) || person.email.toLowerCase().includes(query));
 
   async function send(body) {
-    const thread = await api.post(`${coursePath(courseId)}/conversations`, { recipient_ids: ids, body });
+    const thread = await api.post(`${scope}/conversations`, { recipient_ids: ids, body });
     await onSent(thread);
   }
 
   return (
     <MessageForm onSend={send} label="Send message" disabled={!ids.length || members.loading || !!members.error}>
       <h2 className="font-semibold">New message</h2>
-      <label className="block">Course
+      {!direct && <label className="block">Course
         <select className="input" required value={courseId} onChange={(event) => { setCourseId(event.target.value); setIds([]); }}>
           <option value="">Choose a course</option>
           {courses.map((course) => <option key={course.id} value={course.id}>{course.code} · {course.title}</option>)}
         </select>
-      </label>
+      </label>}
       <ErrorNote error={members.error?.status === 404 ? 'You must be enrolled in this course to message its members.' : members.error} onRetry={members.reload} />
-      {courseId && members.loading && <Loading />}
-      {courseId && !members.loading && !members.error && !people.length && <Empty>No other active members in this course.</Empty>}
+      {scope && members.loading && <Loading />}
+      {scope && !members.loading && !members.error && !people.length && <Empty>{direct ? 'No other active users.' : 'No other active members in this course.'}</Empty>}
       {!!people.length && <fieldset className="space-y-2">
         <legend className="font-semibold">Recipients ({ids.length}/30)</legend>
+        {direct && <label className="block">Find users
+          <input className="input" type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
+        </label>}
+        {!visiblePeople.length && <Empty>No matching users.</Empty>}
         <div className="max-h-48 space-y-2 overflow-y-auto">
-          {people.map((person) => <label key={person.id} className="flex gap-2">
+          {visiblePeople.map((person) => <label key={person.id} className="flex gap-2">
             <input type="checkbox" disabled={ids.length >= 30 && !ids.includes(person.id)} checked={ids.includes(person.id)} onChange={(event) => {
               setIds(event.target.checked ? [...ids, person.id] : ids.filter((id) => id !== person.id));
-            }} /> {person.name}
+            }} /> <span>{person.name}{direct && <span className="block text-sm text-brand-muted">{person.email}</span>}</span>
           </label>)}
         </div>
       </fieldset>}
@@ -76,9 +87,9 @@ function Compose({ courses, onSent }) {
 
 function Conversation({ courseId, threadId, reloadInbox }) {
   const { user } = useAuth();
-  const path = `${coursePath(courseId)}/conversations/${encodeURIComponent(threadId)}`;
+  const path = `${threadPath(courseId)}/conversations/${encodeURIComponent(threadId)}`;
   const thread = useLoad(() => api.get(path), [path]);
-  const members = useLoad(() => api.get(`${coursePath(courseId)}/recipients`), [courseId]);
+  const members = useLoad(() => courseId ? api.get(`${coursePath(courseId)}/recipients`) : [], [courseId]);
   const [readError, setReadError] = useState(null);
   const [readRetry, setReadRetry] = useState(0);
   const last = thread.data?.messages.at(-1)?.id;
@@ -92,7 +103,7 @@ function Conversation({ courseId, threadId, reloadInbox }) {
     return () => { active = false; };
   }, [path, last, reloadInbox, readRetry]);
 
-  const names = new Map((members.data ?? []).map((person) => [person.id, person.name]));
+  const names = new Map((thread.data?.participants ?? members.data ?? []).map((person) => [person.id, person.name]));
   for (const message of thread.data?.messages ?? []) {
     if (!names.has(message.sender_id)) names.set(message.sender_id, message.sender_name);
   }
@@ -104,7 +115,7 @@ function Conversation({ courseId, threadId, reloadInbox }) {
       {thread.loading && <Loading />}
       {thread.data && <>
         <div className="flex items-center justify-between gap-2">
-          <h2 className="font-semibold">{thread.data.participant_ids.filter((id) => id !== user.id).map((id) => names.get(id) ?? 'Course participant').join(', ')}</h2>
+          <h2 className="font-semibold">{thread.data.participant_ids.filter((id) => id !== user.id).map((id) => names.get(id) ?? 'Participant').join(', ')}</h2>
           <button className="btn-ghost" type="button" onClick={thread.reload}>Refresh messages</button>
         </div>
         <ol className="space-y-2">
@@ -123,6 +134,7 @@ function Conversation({ courseId, threadId, reloadInbox }) {
 }
 
 export default function Inbox() {
+  const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const courseId = params.get('course');
   const threadId = params.get('conversation');
@@ -146,16 +158,16 @@ export default function Inbox() {
           <ul className="divide-y divide-brand-line">
             {inbox.data?.conversations.map((thread) => <li key={thread.id}>
               <Link to={threadLink(thread.course_id, thread.id)} aria-current={!composing && thread.id === threadId ? 'page' : undefined} className={`block rounded-lg p-2 hover:bg-brand-paper ${!composing && thread.id === threadId ? 'bg-brand-mint' : ''}`}>
-                <span className="block text-sm font-semibold">{courseCodes.get(thread.course_id) ?? 'Course'}{thread.unread_count > 0 && ` · ${thread.unread_count} unread`}</span>
+                <span className="block text-sm font-semibold">{thread.course_id ? courseCodes.get(thread.course_id) ?? 'Course' : 'Direct message'}{thread.unread_count > 0 && ` · ${thread.unread_count} unread`}</span>
                 <span className="block truncate text-sm">{thread.last_message.sender_name} · {thread.last_message.body}</span>
               </Link>
             </li>)}
           </ul>
         </section>
-        {composing ? <Compose courses={courses.data ?? []} onSent={async (thread) => {
-          setParams({ course: thread.course_id, conversation: thread.id });
+        {composing ? <Compose direct={user.role === 'admin'} courses={courses.data ?? []} onSent={async (thread) => {
+          setParams(threadParams(thread.course_id, thread.id));
           await inbox.reload();
-        }} /> : courseId && threadId ? <Conversation key={`${courseId}/${threadId}`} courseId={courseId} threadId={threadId} reloadInbox={inbox.reload} /> :
+        }} /> : threadId ? <Conversation key={`${courseId}/${threadId}`} courseId={courseId} threadId={threadId} reloadInbox={inbox.reload} /> :
           <Empty>Choose a conversation or start a new message.</Empty>}
       </div>
     </div>

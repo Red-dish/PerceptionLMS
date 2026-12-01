@@ -35,7 +35,7 @@ def notification(kind, source_id, timestamp, course, title, path, version=""):
     identity = f"{kind}:{source_id}:{version}".encode()
     return {
         "id": hashlib.sha256(identity).hexdigest(), "kind": kind,
-        "created_at": timestamp, "course_id": course["id"], "title": title, "path": path,
+        "created_at": timestamp, "course_id": course["id"] if course else None, "title": title, "path": path,
     }
 
 
@@ -66,18 +66,26 @@ def course_notifications(user, course, prefs, now):
                     timestamp = (due - timedelta(hours=24)).isoformat()
                     yield notification("due", assignment_id, timestamp, course, f"Due within 24 hours: {item['title']}", path, due.isoformat())
     if prefs.messages and inbox.enrolled(course_id, user["id"]):
-        for thread in inbox.course_threads(course_id, user["id"]):
-            for item in inbox.messages(thread["id"]):
-                if item["sender_id"] != user["id"]:
-                    yield notification(
-                        "message", item["id"], item["created_at"], course,
-                        f"New message from {item['sender_name']}",
-                        f"/inbox?course={course_id}&conversation={thread['id']}",
-                    )
+        yield from message_notifications(user, course)
+
+
+def message_notifications(user, course=None):
+    course_id = course["id"] if course else None
+    query = f"course={course_id}&" if course else ""
+    for thread in inbox.participant_threads(course_id, user["id"]):
+        for item in inbox.messages(thread["id"]):
+            if item["sender_id"] != user["id"]:
+                yield notification(
+                    "message", item["id"], item["created_at"], course,
+                    f"New message from {item['sender_name']}",
+                    f"/inbox?{query}conversation={thread['id']}",
+                )
 
 
 def visible_notifications(user):
     prefs = get_preferences(user)
+    if prefs.messages:
+        yield from message_notifications(user)
     now = cw.now()
     for course in my_courses(user):
         yield from course_notifications(user, course, prefs, now)
