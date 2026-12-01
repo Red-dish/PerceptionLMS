@@ -10,3 +10,4 @@ Weekly reports written by Apeksha as the project's Business Analyst. Every BA we
 | Week | Dates | Report |
 |---|---|---|
 | 4 | 16–22 Nov 2026 | [week-04-ba-report.md](week-04-ba-report.md) |
+| 5 | 23–29 Nov 2026 | [week-05-ba-report.md](week-05-ba-report.md) |
