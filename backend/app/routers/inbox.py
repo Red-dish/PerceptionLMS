@@ -1,4 +1,4 @@
-"""Private, course-scoped threads with per-participant read positions."""
+"""Private course and direct threads with per-participant read positions."""
 
 import hashlib
 
@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 from app import db
 from app.access import my_courses
-from app.auth import CurrentUser
+from app.auth import AdminUser, CurrentUser
 from app.models import Instructions
 
 router = APIRouter(prefix="/inbox", tags=["inbox"])
@@ -37,9 +37,13 @@ def require_enrolment(course_id, user_id):
         raise HTTPException(404, "Course not found")
 
 
-def course_threads(course_id, user_id):
+def thread_partition(course_id):
+    return "DIRECT_INBOX" if course_id is None else f"COURSE#{course_id}"
+
+
+def participant_threads(course_id, user_id):
     return [
-        thread for thread in db.query(f"COURSE#{course_id}", "THREAD#")
+        thread for thread in db.query(thread_partition(course_id), "THREAD#")
         if user_id in thread["participant_ids"]
     ]
 
@@ -56,8 +60,9 @@ def read_position(thread_id, user_id):
 
 
 def private_thread(course_id, thread_id, user):
-    require_enrolment(course_id, user["id"])
-    thread = db.get((f"COURSE#{course_id}", f"THREAD#{thread_id}"))
+    if course_id is not None:
+        require_enrolment(course_id, user["id"])
+    thread = db.get((thread_partition(course_id), f"THREAD#{thread_id}"))
     if not thread or user["id"] not in thread["participant_ids"]:
         raise HTTPException(404, "Conversation not found")
     return thread
@@ -66,7 +71,10 @@ def private_thread(course_id, thread_id, user):
 def require_recipients(course_id, recipient_ids):
     for user_id in recipient_ids:
         recipient = db.get_user(user_id)
-        if not recipient or not recipient.get("active") or not enrolled(course_id, user_id):
+        if course_id is None:
+            if not recipient or not recipient.get("active"):
+                raise HTTPException(403, "Every recipient must have an active account")
+        elif not recipient or not recipient.get("active") or not enrolled(course_id, user_id):
             raise HTTPException(403, "Every recipient must be an active member of this course")
 
 
@@ -92,13 +100,24 @@ def recipients(course_id: str, user: CurrentUser):
     return sorted(result, key=lambda person: person["name"].casefold())
 
 
+@router.get("/direct/recipients")
+def direct_recipients(user: AdminUser):
+    people = [
+        {key: person[key] for key in ("id", "name", "email")}
+        for person in db.query(db.ORG, "USER#")
+        if person["id"] != user["id"] and person.get("active")
+    ]
+    return sorted(people, key=lambda person: (person["name"].casefold(), person["email"]))
+
+
 @router.get("/conversations")
 def conversations(user: CurrentUser):
     found = []
-    for course in my_courses(user):
-        if not enrolled(course["id"], user["id"]):
-            continue
-        for thread in course_threads(course["id"], user["id"]):
+    course_ids = (
+        course["id"] for course in my_courses(user) if enrolled(course["id"], user["id"])
+    )
+    for course_id in (None, *course_ids):
+        for thread in participant_threads(course_id, user["id"]):
             thread_messages = messages(thread["id"])
             if not thread_messages:
                 continue
@@ -115,6 +134,15 @@ def conversations(user: CurrentUser):
 @router.post("/courses/{course_id}/conversations", status_code=201)
 def start(course_id: str, body: StartConversation, user: CurrentUser):
     require_enrolment(course_id, user["id"])
+    return start_thread(course_id, body, user)
+
+
+@router.post("/direct/conversations", status_code=201)
+def start_direct(body: StartConversation, user: AdminUser):
+    return start_thread(None, body, user)
+
+
+def start_thread(course_id, body, user):
     recipient_ids = set(body.recipient_ids)
     if user["id"] in recipient_ids:
         raise HTTPException(422, "Choose recipients other than yourself")
@@ -122,9 +150,9 @@ def start(course_id: str, body: StartConversation, user: CurrentUser):
         raise HTTPException(422, "Enter a message")
     require_recipients(course_id, recipient_ids)
     participant_ids = sorted({user["id"], *recipient_ids})
-    thread_id = hashlib.sha256("\0".join([course_id, *participant_ids]).encode()).hexdigest()
+    thread_id = hashlib.sha256("\0".join([thread_partition(course_id) if course_id is None else course_id, *participant_ids]).encode()).hexdigest()
     thread = {"id": thread_id, "course_id": course_id, "participant_ids": participant_ids}
-    db.put((f"COURSE#{course_id}", f"THREAD#{thread_id}"), thread)
+    db.put((thread_partition(course_id), f"THREAD#{thread_id}"), thread)
     return {**thread, "message": send(thread_id, user, body.body)}
 
 
@@ -132,6 +160,17 @@ def start(course_id: str, body: StartConversation, user: CurrentUser):
 def thread_detail(course_id: str, thread_id: str, user: CurrentUser):
     thread = private_thread(course_id, thread_id, user)
     return {**db.strip_keys(thread), "messages": [db.strip_keys(item) for item in messages(thread_id)]}
+
+
+@router.get("/direct/conversations/{thread_id}")
+def direct_detail(thread_id: str, user: CurrentUser):
+    detail = thread_detail(None, thread_id, user)
+    detail["participants"] = [
+        {"id": person["id"], "name": person["name"]}
+        for user_id in detail["participant_ids"]
+        if (person := db.get_user(user_id))
+    ]
+    return detail
 
 
 @router.post("/courses/{course_id}/conversations/{thread_id}/messages", status_code=201)
@@ -158,3 +197,13 @@ def mark_read(course_id: str, thread_id: str, body: ReadConversation, user: Curr
         if error.response["Error"]["Code"] != "ConditionalCheckFailedException":
             raise
     return {"message_id": read_position(thread_id, user["id"])["message_id"]}
+
+
+@router.post("/direct/conversations/{thread_id}/messages", status_code=201)
+def direct_reply(thread_id: str, body: MessageBody, user: CurrentUser):
+    return reply(None, thread_id, body, user)
+
+
+@router.put("/direct/conversations/{thread_id}/read")
+def mark_direct_read(thread_id: str, body: ReadConversation, user: CurrentUser):
+    return mark_read(None, thread_id, body, user)
