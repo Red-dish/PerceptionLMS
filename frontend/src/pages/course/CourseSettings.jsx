@@ -5,9 +5,9 @@ import { api } from '../../lib/api';
 import { useLoad } from '../../lib/useLoad';
 
 export const studentSections = [
-  ['modules', 'Modules'], ['pages', 'Pages'], ['files', 'Files'],
-  ['syllabus', 'Syllabus'], ['assignments', 'Assignments'], ['quizzes', 'Quizzes'],
-  ['grades', 'Grades'], ['discussions', 'Discussions'], ['announcements', 'Announcements'], ['assistant', 'Assistant'],
+  ['announcements', 'Announcements'], ['assistant', 'Assistant'], ['syllabus', 'Syllabus'], ['modules', 'Modules'],
+ ['assignments', 'Assignments'], ['quizzes', 'Quizzes'],
+  ['grades', 'Grades'], ['discussions', 'Discussions'], ['pages', 'Pages'], ['files', 'Files'],
 ];
 
 function SettingsForm({ course, reload }) {
