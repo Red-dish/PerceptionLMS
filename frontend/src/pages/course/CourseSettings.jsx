@@ -5,9 +5,10 @@ import { api } from '../../lib/api';
 import { useLoad } from '../../lib/useLoad';
 
 export const studentSections = [
-  ['modules', 'Modules'], ['pages', 'Pages'], ['files', 'Files'],
+  ['announcements', 'Announcements'], ['modules', 'Modules'], ['assistant', 'Assistant'],
+  ['pages', 'Pages'], ['files', 'Files'],
   ['syllabus', 'Syllabus'], ['assignments', 'Assignments'], ['quizzes', 'Quizzes'],
-  ['grades', 'Grades'], ['discussions', 'Discussions'], ['announcements', 'Announcements'], ['assistant', 'Assistant'],
+  ['grades', 'Grades'], ['discussions', 'Discussions'],
 ];
 
 function SettingsForm({ course, reload }) {
