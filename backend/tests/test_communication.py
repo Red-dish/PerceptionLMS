@@ -112,3 +112,33 @@ def test_notifications_from_all_sources_and_preferences(client, school):
     assert all(client.get(prefs, headers=student).json().values())
     assert client.put(prefs, headers=student, json={"announcements": False, "messages": False}).status_code == 200
     assert [item["kind"] for item in client.get(feed, headers=student).json()["notifications"]] == ["grade"]
+
+
+def test_admin_selects_and_messages_users_without_enrolment(client, school):
+    root = "/inbox/direct"
+    outsider = client.get("/me", headers=school.outsider).json()
+    people = client.get(f"{root}/recipients", headers=school.admin).json()
+    assert {person["id"] for person in people} >= {outsider["id"], school.student_id}
+    assert client.get(f"{root}/recipients", headers=school.student).status_code == 403
+
+    body = {"recipient_ids": [outsider["id"], school.student_id], "body": "Hello"}
+    assert client.post(f"{root}/conversations", headers=school.lecturer, json=body).status_code == 403
+    response = client.post(f"{root}/conversations", headers=school.admin, json=body)
+    assert response.status_code == 201
+    thread = response.json()
+    assert thread["course_id"] is None
+    path = f"{root}/conversations/{thread['id']}"
+    assert client.get(path, headers=school.lecturer).status_code == 404
+
+    inbox = client.get("/inbox/conversations", headers=school.outsider).json()
+    assert [(item["id"], item["unread_count"]) for item in inbox["conversations"]] == [(thread["id"], 1)]
+    detail = client.get(path, headers=school.outsider).json()
+    assert detail["messages"][0]["body"] == "Hello"
+    feed = client.get("/me/notifications", headers=school.outsider).json()
+    assert feed["notifications"][0]["path"] == f"/inbox?conversation={thread['id']}"
+    assert client.put(f"{path}/read", headers=school.outsider, json={
+        "message_id": detail["messages"][0]["id"],
+    }).status_code == 200
+    assert client.get("/inbox/conversations", headers=school.outsider).json()["unread_count"] == 0
+    assert client.post(f"{path}/messages", headers=school.outsider, json={"body": "Thanks"}).status_code == 201
+    assert client.get(path, headers=school.admin).json()["messages"][-1]["body"] == "Thanks"
