@@ -5,3 +5,4 @@ __pycache__/
 infra/.terraform/
 infra/terraform.tfstate*
 infra/terraform.tfvars
+infra/.terraform.tfstate.lock.info
