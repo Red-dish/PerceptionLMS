@@ -46,6 +46,12 @@ function Compose({ courses, direct, onSent }) {
     scope, people: scope ? await api.get(`${scope}/recipients`) : [],
   }), [scope]);
   const people = members.data?.scope === scope ? members.data.people : [];
+  let recipientError = members.error;
+  if (recipientError?.status === 404) {
+    recipientError = direct
+      ? 'Direct messaging is unavailable on this server. Contact your LMS support team.'
+      : 'You must be enrolled in this course to message its members.';
+  }
   const query = search.trim().toLowerCase();
   const visiblePeople = people.filter((person) => !direct || ids.includes(person.id) ||
     person.name.toLowerCase().includes(query) || person.email.toLowerCase().includes(query));
@@ -64,7 +70,7 @@ function Compose({ courses, direct, onSent }) {
           {courses.map((course) => <option key={course.id} value={course.id}>{course.code} · {course.title}</option>)}
         </select>
       </label>}
-      <ErrorNote error={members.error?.status === 404 ? 'You must be enrolled in this course to message its members.' : members.error} onRetry={members.reload} />
+      <ErrorNote error={recipientError} onRetry={members.reload} />
       {scope && members.loading && <Loading />}
       {scope && !members.loading && !members.error && !people.length && <Empty>{direct ? 'No other active users.' : 'No other active members in this course.'}</Empty>}
       {!!people.length && <fieldset className="space-y-2">

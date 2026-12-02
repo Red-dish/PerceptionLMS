@@ -79,7 +79,21 @@ The tests use fake AWS services, a fake Google key and a fake language model (`t
 
    This creates the image repository, builds the image with Podman and pushes it. It then shows the Terraform plan and asks before creating or changing anything. At the end it prints the API URL.
 
-Run the same command again to deploy new code. To remove everything from a `dev` environment, run `terraform destroy` in `infra/`. A `prod` environment has delete protection on the table and keeps its files.
+Run the same command again to deploy new code.
+
+After deploying, verify that the API URL configured for the published frontend
+serves the admin inbox route. Use the full API base URL, including any stage prefix.
+
+```bash
+curl -i "${LMS_API_URL%/}/inbox/direct/recipients"
+```
+
+An unauthenticated request should return `401` with `Sign in required`. A `404`
+means the configured API does not serve this route. Deploy the backend from the
+release that includes direct messaging and repeat the check. Then sign in as an
+admin and verify that Inbox → New message loads recipients without requiring a course.
+
+To remove everything from a `dev` environment, run `terraform destroy` in `infra/`. A `prod` environment has delete protection on the table and keeps its files.
 
 **Terraform state** is saved in `infra/` on the computer that deployed, and it contains the token-signing secret. Only one person should deploy until the team moves state to S3. The commented `backend "s3"` block in `infra/versions.tf` shows how.
 
